@@ -1,0 +1,14 @@
+// The Cloudflare copy of the viewer, at https://polysome.centaeva.com: the same
+// static files as on GitHub Pages (which keeps serving them at
+// https://bernhard-buss.github.io/polysome-auc-viewer/). No Worker code. Deployed by
+// .github/workflows/cloudflare.yml from a push to main; the site files are copied
+// to _site/ (git-ignored) first.
+{
+  "name": "polysome-auc-viewer",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "_site" },
+  "routes": [{ "pattern": "polysome.centaeva.com", "custom_domain": true }],
+  "observability": { "enabled": false },
+  "workers_dev": false,
+  "preview_urls": false
+}

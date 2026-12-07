@@ -3,7 +3,9 @@
 - The entire tool is `index.html` (HTML + CSS + JS, no build step, no dependencies,
   no CDN). GitHub Pages serves `main` directly at
   https://bernhard-buss.github.io/polysome-auc-viewer/ — every push to `main` is live
-  within about a minute, so keep `main` working.
+  within about a minute, so keep `main` working. `.github/workflows/cloudflare.yml` puts the
+  same files on Cloudflare at https://polysome.centaeva.com on every push to `main`
+  (`wrangler.jsonc`: static files only; repository secret `CLOUDFLARE_API_TOKEN`).
 - Test hook: `window.__pav` exposes `addFileText(text, name)`, `setBounds(m1, m2, p3, h, t0)`,
   `results()`, `traces()`, `landmarks()`, `autoBounds()`, `setBlank(i)`, `sensitivity()`,
   `contrastTable()`, `scalePairs()`, `tidyCsv()`, `settingsHash()`, `buildXlsx()`,

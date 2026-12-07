@@ -1,3 +1,5 @@
 .DS_Store
 # local Claude Code helpers (dev server config) — not part of the tool
 .claude/
+_site/
+.wrangler/

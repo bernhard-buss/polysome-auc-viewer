@@ -1,6 +1,7 @@
 # Polysome AUC Viewer
 
-**Open the tool:** https://bernhard-buss.github.io/polysome-auc-viewer/
+**Open the tool:** https://polysome.centaeva.com (the same page is also at
+https://bernhard-buss.github.io/polysome-auc-viewer/)
 
 A single-file, dependency-free browser tool for polysome profiles exported from a
 BioComp Gradient Station / Triax flow cell (`.csv`) or plain two-column position/OD

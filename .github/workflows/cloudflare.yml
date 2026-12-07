@@ -1,0 +1,51 @@
+# GitHub Pages serves main as it is (bernhard-buss.github.io). This workflow
+# puts the same site files on Cloudflare, at https://polysome.centaeva.com
+# (wrangler.jsonc), after every push to main.
+name: Cloudflare
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cloudflare:
+    # The same site files to Cloudflare, at https://polysome.centaeva.com (wrangler.jsonc).
+    # Only from a push to main, never from a pull request; one deploy at a time,
+    # never cancelled half-way. Only the deploy step sees the token.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    concurrency:
+      group: cloudflare
+      cancel-in-progress: false
+    env:
+      HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+    steps:
+      - if: env.HAS_TOKEN != 'true'
+        run: echo "::notice::No CLOUDFLARE_API_TOKEN secret, so nothing was deployed to Cloudflare."
+      - if: env.HAS_TOKEN == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: env.HAS_TOKEN == 'true'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - if: env.HAS_TOKEN == 'true'
+        name: Site files only
+        run: |
+          mkdir _site && cp -r index.html CHANGELOG.md README.md LICENSE _site/
+          printf '/*\n  X-Robots-Tag: noindex, nofollow\n  X-Content-Type-Options: nosniff\n' > _site/_headers
+      - if: env.HAS_TOKEN == 'true'
+        name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --yes wrangler@4.171.0 deploy
+      - if: env.HAS_TOKEN == 'true'
+        name: The site answers
+        run: |
+          curl -fsS --retry 12 --retry-delay 10 --retry-all-errors -o page.html https://polysome.centaeva.com/
+          grep -q "<title>Polysome AUC Viewer" page.html
