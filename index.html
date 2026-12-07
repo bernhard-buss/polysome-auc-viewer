@@ -417,8 +417,7 @@
   </section>
 </div>
 
-<footer><span>Polysome AUC Viewer <span id="ver2"></span></span><span>MIT License · © 2026 ETH Zurich</span>
-  <a href="https://github.com/bernhard-buss/polysome-auc-viewer" target="_blank" rel="noopener">Source on GitHub</a></footer>
+<footer><span>Polysome AUC Viewer <span id="ver2"></span></span><span>MIT License · © 2026 ETH Zurich</span></footer>
 
 <script>
 "use strict";
@@ -2242,7 +2241,7 @@ function loadChangelog() {
   fetch("CHANGELOG.md", { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
     .then(md => { el.innerHTML = mdToHtml(md); })
     .catch(() => { el.innerHTML = `<p>The changelog is read from <code>CHANGELOG.md</code> next to this file and cannot be loaded when the page is opened from disk. ` +
-      `<a href="https://github.com/bernhard-buss/polysome-auc-viewer/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Open it on GitHub</a>.</p>`; });
+      `It is in the viewer online, at <a href="https://polysome.centaeva.com/" target="_blank" rel="noopener">polysome.centaeva.com</a> (Help › Changelog).</p>`; });
 }
 function showHelp(tab, scroll) {
   if (tab === "changelog") loadChangelog();
