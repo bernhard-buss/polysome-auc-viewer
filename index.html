@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Centaeva">
@@ -138,6 +139,37 @@
   .help .warn2 { background: #fff4ec; border-left: 3px solid #e6550d; padding: 6px 10px; margin: 8px 0; border-radius: 0 4px 4px 0; }
   .help code { background: #f0f2f4; padding: 0 4px; border-radius: 3px; }
   .help h4 { font-size: 13px; margin: 12px 0 4px; }
+  /* the chart: a vertical swipe scrolls the page, a sideways drag moves a boundary or zooms */
+  #chart { touch-action: pan-y; }
+  .chartkey { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: 12px; color: #333; }
+  .chartkey span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .chartkey i { display: inline-block; width: 16px; height: 0; border-top: 2px solid; }
+  /* phones: one column, wide tables scroll sideways with the sample name kept in view,
+     16 px form fields so that iOS does not zoom in on every tap */
+  @media (max-width: 700px) {
+    body { padding: 12px 10px; }
+    .panel { padding: 10px; }
+    h1 { font-size: 18px; }
+    .cvhome { padding-right: 8px; margin-right: 8px; }
+    .ptitle { flex-wrap: wrap; }
+    .ptitle .tbar { margin-left: 0; width: 100%; }
+    .tbar label { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; width: 100%; }
+    #contrasts_in { width: 100%; }
+    .ctl > .fs { flex: 1 1 100%; }
+    .frow, label.chk { flex-wrap: wrap; }
+    .frow select, label.chk select { max-width: 100%; min-width: 0; }
+    .frow .lbl { min-width: 0; }
+    input, select, textarea { font-size: 16px; }
+    button { padding: 7px 12px; }
+    #drop { padding: 14px 10px; }
+    .panel table { display: block; overflow-x: auto; max-width: 100%; width: auto; -webkit-overflow-scrolling: touch; }
+    #results th:first-child, #results td:first-child { position: sticky; left: 0; background: #fff; z-index: 1; }
+    #results th, #results td, #sizedist th, #sizedist td, #ext th, #ext td, #contrasts th, #contrasts td, #scale th, #scale td,
+    table.stbl td { white-space: nowrap; }
+    #results .qcs { flex-wrap: nowrap; }
+    .tbar .sep { display: none; }
+    .help td:first-child { white-space: normal; }
+  }
 </style>
 </head>
 <body>
@@ -157,7 +189,7 @@
       <span class="sep"></span><button id="clearall">Clear all</button></div>
   </div>
   <div id="drop">
-    <b>Drop files here</b> or click to choose (multiple allowed) — one instrument export per sample; add an empty-gradient run as blank if you have one
+    <b>Drop files here</b> or click (tap) to choose (multiple allowed) — one instrument export per sample; add an empty-gradient run as blank if you have one
     <input id="finput" type="file" multiple accept=".csv,.txt">
   </div>
   <div id="sessline" class="sessline"></div>
@@ -223,7 +255,7 @@
   <div id="chartwrap"></div>
   <div id="lmline" class="legendline"></div>
   <div class="legendline">Drag the dashed lines to adjust — <b class="mono">monosome</b>, <b class="poly">polysomes</b>,
-    grey = start of the total AUC; boundaries apply to every sample. Hover for values; drag on the background to zoom, double-click to reset.
+    grey = start of the total AUC; boundaries apply to every sample. Hover (or tap) for values; drag sideways on the background to zoom, double-click or tap the zoom note to reset.
     Small ticks in each sample's colour mark its own peaks (top) and valleys (bottom).</div>
 </div>
 
@@ -1037,8 +1069,18 @@ function computeResults(opts) {
 }
 
 /* ---------------- chart ---------------- */
-const W = 1100, H = 460, ML = 58, MR = 16, MT = 14, MB = 40;
+const ML = 58, MR = 16, MT = 14, MB = 40;
+let W = 1100, H = 460, narrowChart = false;
 let dragKey = null, xZoom = null, zoomDrag = null, chartScale = null;
+// The chart is drawn in an 1100 × 460 frame that is scaled to the page. On a phone that would shrink its
+// text and drag handles to a third, so below 760 px the frame takes the width of the screen itself
+// (one unit = one pixel) and a taller shape. Display only: no number depends on it.
+function chartFrame(wrap) {
+  const cw = Math.round(wrap.clientWidth || 0);
+  narrowChart = cw > 0 && cw < 760;
+  W = narrowChart ? Math.max(300, cw) : 1100;
+  H = narrowChart ? Math.round(Math.min(460, Math.max(300, W * 0.95))) : 460;
+}
 
 function render() {
   const wrap = document.getElementById("chartwrap");
@@ -1047,6 +1089,7 @@ function render() {
   if (!vis.length) { wrap.innerHTML = `<div class="empty">No visible samples — tick samples in the list above.</div>`; renderTable(); return; }
   prepare();
   if (autoMode) autoBounds();
+  chartFrame(wrap);
   const xminD = Math.min(...vis.map(t => px_(t, 0)));
   const xmaxD = Math.max(...vis.map(t => px_(t, t.x.length - 1)));
   const xmin = xZoom ? Math.max(xminD, xZoom[0]) : xminD, xmax = xZoom ? Math.min(xmaxD, xZoom[1]) : xmaxD;
@@ -1076,7 +1119,7 @@ function render() {
   // axes + ticks
   s += `<line x1="${ML}" y1="${sy(ymin)}" x2="${W-MR}" y2="${sy(ymin)}" stroke="#888"/>`;
   s += `<line x1="${ML}" y1="${MT}" x2="${ML}" y2="${H-MB}" stroke="#888"/>`;
-  const xt = niceTicks(xmin, xmax, 8), yt = niceTicks(ymin, ymax, 6);
+  const xt = niceTicks(xmin, xmax, narrowChart ? 5 : 8), yt = niceTicks(ymin, ymax, narrowChart ? 5 : 6);
   for (const v of xt) s += `<line x1="${sx(v)}" y1="${H-MB}" x2="${sx(v)}" y2="${H-MB+5}" stroke="#888"/>` +
     `<text x="${sx(v)}" y="${H-MB+18}" font-size="11" text-anchor="middle" fill="#555">${v}</text>`;
   for (const v of yt) s += `<line x1="${ML-5}" y1="${sy(v)}" x2="${ML}" y2="${sy(v)}" stroke="#888"/>` +
@@ -1126,8 +1169,10 @@ function render() {
       s += `<line x1="${sx(xv)}" y1="${H-MB-14}" x2="${sx(xv)}" y2="${H-MB-9}" stroke="${t.color}" stroke-width="1" opacity="0.8"/>`; }
   }
   s += `</g>`;
-  // legend (top right, inside the plot)
-  { const lw = 150, lh = 6 + 13 * vis.length, lx = W - MR - lw - 4, ly = MT + 4;
+  // legend: top right inside the plot; on a phone a key under the chart, where it covers no trace
+  let keyHtml = "";
+  if (narrowChart) keyHtml = `<div class="chartkey">` + vis.map(t => `<span><i style="border-color:${t.color}${t.meta && t.meta.excl ? ";border-top-style:dashed" : ""}"></i>${esc(t.name)}</span>`).join("") + `</div>`;
+  else { const lw = 150, lh = 6 + 13 * vis.length, lx = W - MR - lw - 4, ly = MT + 4;
     s += `<g class="chartlegend"><rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" fill="#fff" opacity="0.85" stroke="#ddd"/>`;
     vis.forEach((t, i) => { const yy = ly + 12 + 13 * i;
       s += `<line x1="${lx+6}" y1="${yy-3}" x2="${lx+22}" y2="${yy-3}" stroke="${t.color}" stroke-width="2"${t.meta && t.meta.excl ? ' stroke-dasharray="4 3"' : ""}/>` +
@@ -1135,11 +1180,19 @@ function render() {
     s += `</g>`; }
   // consensus landmark ticks (aligned): 40S / 60S / 80S peaks and the g1..g4 valleys
   if (landmarks) {
-    for (const [k, lab] of [["x40", "40S"], ["x60", "60S"], ["x80", "80S"], ["n2", "2×"], ["n3", "3×"], ["n4", "4×"], ["n5", "5×"]]) if (landmarks[k] != null)
-      s += `<line x1="${sx(landmarks[k])}" y1="${MT}" x2="${sx(landmarks[k])}" y2="${MT+8}" stroke="#333"/>` +
-           `<text x="${sx(landmarks[k])}" y="${MT+18}" font-size="10" text-anchor="middle" fill="#333">${lab}</text>`;
-    for (const [k, lab] of [["g1", "g1"], ["g2", "g2"], ["g3", "g3"], ["g4", "g4"], ["v23", "2|3"], ["v34", "3|4"], ["v45", "4|5"]]) if (landmarks[k] != null)
-      s += `<text x="${sx(landmarks[k])}" y="${H-MB-4}" font-size="9.5" text-anchor="middle" fill="#888">${lab}</text>`;
+    // on a phone a label that would touch its left neighbour is left out (its tick stays)
+    let lastTop = -Infinity, lastBot = -Infinity;
+    for (const [k, lab] of [["x40", "40S"], ["x60", "60S"], ["x80", "80S"], ["n2", "2×"], ["n3", "3×"], ["n4", "4×"], ["n5", "5×"]]) if (landmarks[k] != null) {
+      const x = sx(landmarks[k]);
+      s += `<line x1="${x}" y1="${MT}" x2="${x}" y2="${MT+8}" stroke="#333"/>`;
+      if (narrowChart && x - lastTop < 6.5 * (lab.length + 1)) continue;
+      s += `<text x="${x}" y="${MT+18}" font-size="10" text-anchor="middle" fill="#333">${lab}</text>`; lastTop = x;
+    }
+    for (const [k, lab] of [["g1", "g1"], ["g2", "g2"], ["g3", "g3"], ["g4", "g4"], ["v23", "2|3"], ["v34", "3|4"], ["v45", "4|5"]]) if (landmarks[k] != null) {
+      const x = sx(landmarks[k]);
+      if (narrowChart && x - lastBot < 6 * (lab.length + 1)) continue;
+      s += `<text x="${x}" y="${H-MB-4}" font-size="9.5" text-anchor="middle" fill="#888">${lab}</text>`; lastBot = x;
+    }
   }
   // region labels (1× … ≥n×) centred in each region, above the valley labels
   if (bounds.m1 != null) for (const g of [{ a: bounds.m1, b: bounds.m2, label: "1" }].concat(RS))
@@ -1147,15 +1200,16 @@ function render() {
   const BL = [["m1", "#377eb8", "mono ▸"], ["m2", "#555", "◂ mono | poly ▸"], ["p3", "#e6550d", "◂ poly"]];
   if (heavyOn()) BL.splice(2, 0, ["h", "#984ea3", "heavy ▸"]);
   if (Number.isFinite(bounds.t0)) BL.unshift(["t0", "#999", "total ▸"]);
-  for (const [k, col, lab] of BL) {
-    const px = sx(bounds[k]);
+  BL.forEach(([k, col, lab], bi) => {
+    const px = sx(bounds[k]), hw = narrowChart ? 28 : 12;
     s += `<line class="bl" data-k="${k}" x1="${px}" y1="${MT}" x2="${px}" y2="${H-MB}" stroke="${col}" stroke-width="2" stroke-dasharray="5 3"/>`;
-    s += `<rect class="bl" data-k="${k}" x="${px-6}" y="${MT}" width="12" height="${H-MT-MB}" fill="transparent"/>`;
-    s += `<text x="${px+4}" y="${MT+12}" font-size="10.5" fill="${col}">${lab} ${bounds[k].toFixed(1)}</text>`;
-  }
-  if (xZoom) s += `<text x="${ML+6}" y="${H-MB-4}" font-size="10.5" fill="#667">zoomed ${xmin.toFixed(1)}–${xmax.toFixed(1)} mm — double-click to reset</text>`;
+    s += `<rect class="bl" data-k="${k}" x="${px-hw/2}" y="${MT}" width="${hw}" height="${H-MT-MB}" fill="transparent"/>`;
+    s += narrowChart ? `<text x="${px+3}" y="${MT+34+11*(bi%2)}" font-size="10" fill="${col}">${bounds[k].toFixed(1)}</text>`
+                     : `<text x="${px+4}" y="${MT+12}" font-size="10.5" fill="${col}">${lab} ${bounds[k].toFixed(1)}</text>`;
+  });
+  if (xZoom) s += `<text data-act="unzoom" x="${ML+6}" y="${H-MB-4}" font-size="10.5" fill="#00588b" style="cursor:pointer">zoomed ${xmin.toFixed(1)}–${xmax.toFixed(1)} mm — ${narrowChart ? "tap here" : "double-click, or click here,"} to reset</text>`;
   s += `<g id="hover" pointer-events="none"></g></svg>`;
-  wrap.innerHTML = s;
+  wrap.innerHTML = s + keyHtml;
 
   const svg = document.getElementById("chart");
   const toX = evt => {
@@ -1177,6 +1231,7 @@ function render() {
     hover.innerHTML = h;
   };
   svg.addEventListener("pointerdown", e => {
+    if (e.target.dataset && e.target.dataset.act === "unzoom") { xZoom = null; render(); return; }
     const k = e.target.dataset && e.target.dataset.k;
     if (k) { dragKey = k; autoMode = false; svg.setPointerCapture(e.pointerId); }
     else { zoomDrag = [toX(e), toX(e)]; svg.setPointerCapture(e.pointerId); }
@@ -1196,14 +1251,24 @@ function render() {
     document.getElementById(dragKey).value = bounds[dragKey];
     render();
   });
-  svg.addEventListener("pointerup", () => {
+  svg.addEventListener("pointerup", e => {
     dragKey = null;
     if (zoomDrag) { const a = Math.min(...zoomDrag), b = Math.max(...zoomDrag); zoomDrag = null;
-      if (b - a > 0.5) { xZoom = [+a.toFixed(1), +b.toFixed(1)]; render(); } else hover.innerHTML = ""; }
+      if (b - a > 0.5) { xZoom = [+a.toFixed(1), +b.toFixed(1)]; render(); }
+      else if (e.pointerType !== "mouse") showHover(a);     // a tap on a touch screen shows the values there
+      else hover.innerHTML = ""; }
   });
+  svg.addEventListener("pointercancel", () => { dragKey = null; zoomDrag = null; hover.innerHTML = ""; });
   renderTable();
 }
 
+if ("ResizeObserver" in window) {
+  let rz = 0;
+  new ResizeObserver(() => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => {
+    const cw = Math.round(document.getElementById("chartwrap").clientWidth || 0), narrow = cw > 0 && cw < 760;
+    if (traces.some(t => t.visible) && (narrow !== narrowChart || (narrow && Math.max(300, cw) !== W))) render();
+  }); }).observe(document.getElementById("chartwrap"));
+}
 function niceTicks(a, b, n) {
   const span = b - a, step0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(step0)));
   const step = [1, 2, 5, 10].map(m => m * mag).find(s => span / s <= n) || 10 * mag;
@@ -1314,11 +1379,15 @@ function renderSizeDist(rows) {
   const cutLine = cuts.map(c => `<span class="chip" title="${c.rule === "valley" ? `detrended valley, median relative depth ${(c.depth * 100).toFixed(0)} %` : `valley too shallow (median depth ${Number.isFinite(c.depth) ? (c.depth * 100).toFixed(0) + " %" : "n/a"} < ${CUT_DEPTH * 100} %): cut at the midpoint between the apexes`}"><b>${c.lab}</b>${c.x.toFixed(1)} ${c.rule === "valley" ? "✓" : "≈ midpoint"}</span>`).join("") +
     (T[T.length - 1].cut && T[T.length - 1].cut.lab === "heavy" ? `<span class="chip"><b>tail</b>${T[T.length - 1].a.toFixed(1)} manual</span>` : "");
   // stacked bars: shares of Apoly per sample, one row per sample, blocks kept together
-  const LW = 190, BW = 640, RH = 22, LX = 16, top = 8, Wd = 1100, legendX = LX + LW + BW + 20;
-  let svg = `<svg viewBox="0 0 ${Wd} ${top + RH * order.length + 24}" style="max-width:${Wd}px">`;
+  // on a phone the frame takes the screen width (one unit = one pixel) and the legend moves under the bars
+  const nw = Math.round(el.clientWidth || 0), sdNarrow = nw > 0 && nw < 760;
+  const LX = sdNarrow ? 2 : 16, LW = sdNarrow ? 100 : 190, Wd = sdNarrow ? Math.max(300, nw) : 1100, BW = sdNarrow ? Wd - LX - LW - 4 : 640;
+  const RH = 22, top = 8, legendX = LX + LW + BW + 20, nameMax = sdNarrow ? 14 : 22;
+  const perRow = Math.max(1, Math.floor((Wd - LX) / 72)), legRows = sdNarrow && !sdRef ? Math.ceil(T.length / perRow) : 0;
+  let svg = `<svg viewBox="0 0 ${Wd} ${top + RH * order.length + (legRows ? 10 + 16 * legRows : 24)}" style="max-width:${Wd}px">`;
   order.forEach((r, i) => {
     const y = top + RH * i; let x = LX + LW;
-    svg += `<text x="${LX}" y="${y + 15}" font-size="11.5" fill="#333">${esc((r.meta.block ? r.meta.block + " · " : "") + (r.name.length > 22 ? r.name.slice(0, 21) + "…" : r.name))}</text>`;
+    svg += `<text x="${LX}" y="${y + 15}" font-size="11.5" fill="#333">${esc((r.meta.block ? r.meta.block + " · " : "") + (r.name.length > nameMax ? r.name.slice(0, nameMax - 1) + "…" : r.name))}</text>`;
     if (sdRef) {
       // fold vs the reference group's mean share in the same block (overall mean if the block has none)
       const ref = k => { const inB = rows.filter(q => q.meta.group === sdRef && q.meta.block === r.meta.block), pool = inB.length ? inB : rows.filter(q => q.meta.group === sdRef);
@@ -1337,8 +1406,9 @@ function renderSizeDist(rows) {
     }
   });
   if (sdRef) { const cw = BW / T.length; T.forEach((g, k) => svg += `<text x="${LX + LW + cw * k + cw / 2}" y="${top + RH * order.length + 14}" font-size="10.5" text-anchor="middle" fill="#555">${g.label}×</text>`); }
-  else T.forEach((g, k) => { const ly = top + 12 + 14 * k;
-    svg += `<rect x="${legendX}" y="${ly - 9}" width="12" height="11" fill="${regColor(g, k)}"/><text x="${legendX + 16}" y="${ly}" font-size="11" fill="#333">${g.label}-mer</text>`; });
+  else T.forEach((g, k) => {
+    const lx = sdNarrow ? LX + 72 * (k % perRow) : legendX, ly = sdNarrow ? top + RH * order.length + 18 + 16 * Math.floor(k / perRow) : top + 12 + 14 * k;
+    svg += `<rect x="${lx}" y="${ly - 9}" width="12" height="11" fill="${regColor(g, k)}"/><text x="${lx + 16}" y="${ly}" font-size="11" fill="#333">${g.label}-mer</text>`; });
   svg += `</svg>`;
   const opts = [`<option value="">shares of the polysome area</option>`].concat(groups.map(g => `<option value="${esc(g)}"${g === sdRef ? " selected" : ""}>log2 fold vs ${esc(g)} (within block)</option>`)).join("");
   // per-sample table: areas, shares, ratios to mono, heavy/light, ribosomes per mRNA, boundary uncertainty
@@ -1402,7 +1472,7 @@ function renderRegionContrasts(rows) {
     const fin = vals.filter(Number.isFinite); if (!fin.length) return;
     let ymax = Math.max(0.5, ...fin.map(Math.abs)) * 1.15, ymin = -ymax;
     const sy = v => mt + (1 - (v - ymin) / (ymax - ymin)) * (PH - mt - mb), cw = (PW - ml - mr) / K;
-    let g = `<svg viewBox="0 0 ${PW} ${PH}" style="width:${PW}px;height:${PH}px;border:1px solid #e3e8ed;border-radius:6px">` +
+    let g = `<svg viewBox="0 0 ${PW} ${PH}" style="width:100%;max-width:${PW}px;height:auto;border:1px solid #e3e8ed;border-radius:6px">` +
       `<text x="${ml}" y="15" font-size="11.5" font-weight="600" fill="#333">${esc(c0.label)}</text>` +
       `<text x="${PW - mr}" y="15" font-size="10" text-anchor="end" fill="#888">log2(A / B), ${esc(NORM[RC.norm])}</text>` +
       `<line x1="${ml}" y1="${sy(0)}" x2="${PW - mr}" y2="${sy(0)}" stroke="#999"/>`;
