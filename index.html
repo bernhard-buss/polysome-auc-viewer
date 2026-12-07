@@ -11,6 +11,10 @@
   header.hdr { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 16px;
                margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
   h1 { font-size: 20px; margin: 0; display: inline; }
+  .cvhome { display: inline-flex; vertical-align: -4px; padding-right: 12px; margin-right: 12px; border-right: 1px solid var(--line); }
+  .cvhome svg { display: block; border-radius: 6px; }
+  .cvhome:hover svg { box-shadow: 0 0 0 2px var(--accent); }
+  .cvhome:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
   .ver { font-size: 12.5px; color: var(--muted); margin-left: 10px; }
   .hl2 { color: var(--accent); text-decoration: none; font-weight: 600; }
   .ptitle { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
@@ -127,7 +131,7 @@
 </head>
 <body>
 <header class="hdr">
-  <div><h1>Polysome AUC Viewer</h1><span class="ver"><b id="ver"></b><a class="hl" href="#help" data-help="changelog" title="Help: changelog">ⓘ</a></span></div>
+  <div><a class="cvhome" href="https://centaeva.com" target="_blank" rel="noopener" title="Centaeva: all tools (new tab)" aria-label="Centaeva: all tools (opens in a new tab)"><svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f6b88"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M22.4 9.6A9 9 0 1 0 22.4 22.4"/><path d="M19.2 13.2a4.4 4.4 0 1 0 0 5.6"/></g><circle cx="24.2" cy="16" r="2.1" fill="#fff"/></svg></a><h1>Polysome AUC Viewer</h1><span class="ver"><b id="ver"></b><a class="hl" href="#help" data-help="changelog" title="Help: changelog">ⓘ</a></span></div>
   <div class="note">BioComp Triax exports or two-column position/OD files · everything runs in your browser, no data leaves this page ·
     <a class="hl2" href="#help" data-help="start">Help</a></div>
 </header>
