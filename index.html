@@ -40,6 +40,17 @@
   body:not(.hasdata) .needsdata { display: none; }
   .empty { border: 1px dashed var(--line); border-radius: 8px; padding: 28px; text-align: center; color: var(--muted); }
   table.stbl { width: auto; font-size: 12.5px; margin-top: 10px; }
+  .cva-slot { display: inline-flex; align-items: center; position: relative; margin-left: auto; }
+  dialog#presetdlg { width: min(480px, 94vw); max-height: min(600px, 86vh); border: 1px solid var(--line); border-radius: 10px; padding: 0; background: #fff; color: var(--ink); }
+  dialog#presetdlg::backdrop { background: rgba(15, 23, 42, .35); }
+  .pdbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: #fafbfc; }
+  .pdbody { padding: 14px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+  .pdform { display: flex; gap: 8px; }
+  .pdform input { flex: 1; min-width: 0; font: inherit; padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px; }
+  .pdrow { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fafbfc; }
+  .pdrow .pdmeta { flex: 1; min-width: 0; }
+  .pdrow .pdname { font-weight: 600; word-break: break-word; }
+  .pdrow .pddate { font-size: 12px; color: var(--muted); }
   table.stbl th, table.stbl td { padding: 4px 9px; text-align: left; white-space: nowrap; }
   table.stbl input { padding: 1px 4px; border: 1px solid var(--line); border-radius: 3px; font-size: 12px; }
   table.stbl tr.excl td { opacity: .55; }
@@ -175,8 +186,9 @@
 <body>
 <header class="hdr">
   <div><a class="cvhome" href="https://centaeva.com" target="_blank" rel="noopener" title="Centaeva: all tools (new tab)" aria-label="Centaeva: all tools (opens in a new tab)"><svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f6b88"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M22.4 9.6A9 9 0 1 0 22.4 22.4"/><path d="M19.2 13.2a4.4 4.4 0 1 0 0 5.6"/></g><circle cx="24.2" cy="16" r="2.1" fill="#fff"/></svg></a><h1>Polysome AUC Viewer</h1><span class="ver"><b id="ver"></b><a class="hl" href="#help" data-help="changelog" title="Help: changelog">ⓘ</a></span></div>
-  <div class="note">BioComp Triax exports or two-column position/OD files · everything runs in your browser, no data leaves this page ·
+  <div class="note">BioComp Triax exports or two-column position/OD files · trace files stay in this browser (optional account syncs gradient presets only) ·
     <a class="hl2" href="#help" data-help="start">Help</a></div>
+  <span id="cva-account" class="cva-slot"></span>
 </header>
 
 <div class="panel">
@@ -240,7 +252,7 @@
       <div class="dim" style="margin-top:6px;max-width:220px">Display only — never changes the numbers.</div>
     </fieldset>
     <details class="fs prof"><summary>Gradient profile <span class="dim">(advanced)</span><a class="hl" href="#help" data-help="pipeline" title="Help: gradient profile">ⓘ</a></summary>
-      <div class="frow"><span class="lbl">Preset</span><select id="pf_preset"><option value="sw41-10-50">10–50 % sucrose · SW41 (default)</option><option value="custom">custom</option></select></div>
+      <div class="frow"><span class="lbl">Preset</span><select id="pf_preset"><option value="sw41-10-50">10–50 % sucrose · SW41 (default)</option><option value="custom">custom</option><optgroup label="Saved presets" id="pf_saved_grp" hidden></optgroup></select><button type="button" id="pf_save_btn" title="Save current gradient profile and processing settings as a named preset">Save preset…</button><button type="button" id="pf_del_btn" title="Delete selected saved preset" hidden>Delete</button></div>
       <div class="pgrid">
         <span title="Aligned position given to every sample's 80S peak">80S reference (mm)</span><input type="number" id="pf_ref80" step="0.1">
         <span title="Landmark search starts here; everything before is the void / free-RNA peak">search from (mm)</span><input type="number" id="pf_lmStart" step="0.5">
@@ -441,6 +453,8 @@
     <p>“Fit y-axis” only zooms the display to the mono/poly regions; it never changes numbers. Hover the chart for the position and every sample's OD; drag on the background to zoom into an x-range, double-click to reset. Excluded samples stay on the chart, dimmed and dashed.</p>
     <h3>Session files</h3>
     <p><b>Save session</b> writes a small JSON with boundaries, baseline, alignment, profile, blank, contrasts, lock state and every sample's block/group/A260/exclusion — no trace data. <b>Load session</b> restores it; load the same CSV files again and the metadata is re-applied by sample name. <b>Share session</b> copies a link carrying the same information in the URL fragment (compressed; the part after <code>#</code> never leaves the browser, so nothing is sent to any server) — a colleague who opens it and loads the same CSV files sees the identical analysis. The page also autosaves the current state in the browser and restores it on the next visit (a share link takes precedence); <b>Clear all</b> discards that autosave.</p>
+    <h3>Gradient presets &amp; optional Centaeva account</h3>
+    <p>Use <b>Save preset…</b> under <i>Gradient profile</i> to save reusable gradient geometry and processing presets (baseline mode, anchors, alignment, despiking, normalisation, y-axis crop — up to 25 presets). On <code>polysome.centaeva.com</code>, signing in with a Centaeva account (top right) is optional and syncs only those named presets and panel display state in Cloudflare D1 in the EU. Your CSV trace files, OD curves, sample names and browser session autosave (<code>pav_session</code>) remain strictly inside this browser and are never transmitted.</p>
     <h3>Exports</h3>
     <table><tr><th>export</th><th>contents</th></tr>
       <tr><td>Results CSV</td><td>one row per sample: all columns of both tables, QC, boundaries, baseline, alignment reference, blank, metadata, settings hash</td></tr>
@@ -1352,6 +1366,7 @@ function collapsible(id, summary, body) {
 document.addEventListener("toggle", e => {
   const d = e.target; if (!(d instanceof HTMLDetailsElement) || !d.dataset.cl) return;
   clState[d.dataset.cl] = d.open; try { localStorage.setItem("pav_cl_" + d.dataset.cl, d.open ? "1" : "0"); } catch (err) {}
+  if (typeof saveAccountPrefs === "function") saveAccountPrefs();
 }, true);
 let extOpen = false;
 try { extOpen = localStorage.getItem("pav_ext_open") === "1"; } catch (e) {}
@@ -1516,7 +1531,7 @@ function renderExtended(rows) {
          `<td>${f2(r.molar)}</td><td>${f3(r.a2)}</td><td>${f3(r.a3)}</td><td>${f3(r.hf)}</td><td>${f1(r.x40)} / ${f1(r.x60)} / ${f1(r.x80)}</td><td>${f1(r.n2)} / ${f1(r.n3)} / ${f1(r.n4)}</td>` +
          `<td style="text-align:left">${esc(r.ladder)}</td><td>${Number.isFinite(r.slope) ? (r.slope * 1000).toFixed(2) : "—"}</td></tr>`;
   el.innerHTML = h + `</tbody></table></div></details>`;
-  el.querySelector("details").addEventListener("toggle", e => { extOpen = e.target.open; try { localStorage.setItem("pav_ext_open", extOpen ? "1" : "0"); } catch (err) {} });
+  el.querySelector("details").addEventListener("toggle", e => { extOpen = e.target.open; try { localStorage.setItem("pav_ext_open", extOpen ? "1" : "0"); } catch (err) {} if (typeof saveAccountPrefs === "function") saveAccountPrefs(); });
 }
 
 // Student t CDF via the regularized incomplete beta (continued fraction)
@@ -2318,6 +2333,7 @@ function showHelp(tab, scroll) {
   document.querySelectorAll("#help .tabs button").forEach(x => x.classList.toggle("active", x.dataset.tab === tab));
   document.querySelectorAll("#help section").forEach(s => s.hidden = s.dataset.tab !== tab);
   try { localStorage.setItem("pav_help_tab", tab); } catch (e) {}
+  if (typeof saveAccountPrefs === "function") saveAccountPrefs();
   if (scroll) document.getElementById("help").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 document.querySelectorAll("#help .tabs button").forEach(b => b.addEventListener("click", () => showHelp(b.dataset.tab, false)));
@@ -2328,10 +2344,169 @@ document.addEventListener("click", e => {
 }, true);
 try { const t = localStorage.getItem("pav_help_tab"); if (t && document.querySelector(`#help .tabs button[data-tab="${t}"]`)) showHelp(t, false); } catch (e) {}
 
+// Saved gradient & processing presets (reusable parameters only — never samples, CSV files, or traces)
+const PRESETS_KEY = "pav_presets";
+const PROFILE_KEYS = ["ref80", "lmStart", "w80lo", "w80hi", "stepLo", "stepHi", "g4lo", "g4hi", "d2lo", "d2hi", "spLo", "spHi"];
+let pavSyncLock = false;
+function saveAccountPrefs() { if (!pavSyncLock && window.CentaevaAccount) window.CentaevaAccount.save(); }
+function cleanPresets(arr) {
+  const out = [], seen = new Set();
+  for (const x of Array.isArray(arr) ? arr : []) {
+    if (!x || typeof x !== "object" || Array.isArray(x) || "samples" in x || "traces" in x) continue;
+    const name = typeof x.name === "string" ? x.name.trim().slice(0, 60) : "";
+    if (!name || seen.has(name.toLowerCase())) continue;
+    seen.add(name.toLowerCase());
+    const profile = {};
+    if (x.profile && typeof x.profile === "object") {
+      for (const k of PROFILE_KEYS) {
+        const n = Number(x.profile[k]);
+        if (Number.isFinite(n) && n >= -1e4 && n <= 1e4) profile[k] = n;
+      }
+    }
+    out.push({
+      name,
+      savedAt: typeof x.savedAt === "string" ? x.savedAt.slice(0, 32) : "",
+      profile,
+      baseline: ["min", "chord", "anchors", "none"].includes(x.baseline) ? x.baseline : "min",
+      anchors: typeof x.anchors === "string" ? x.anchors.slice(0, 200) : "",
+      align: x.align !== false,
+      alignMode: ["shift", "affine"].includes(x.alignMode) ? x.alignMode : "shift",
+      despike: !!x.despike,
+      regionNorm: ["share", "rib", "a260", "raw"].includes(x.regionNorm) ? x.regionNorm : "share",
+      cropy: x.cropy !== false,
+    });
+    if (out.length >= 25) break;
+  }
+  return out;
+}
+function loadPresets() { try { return cleanPresets(JSON.parse(localStorage.getItem(PRESETS_KEY) || "[]")); } catch { return []; } }
+function writePresets(list) {
+  try { localStorage.setItem(PRESETS_KEY, JSON.stringify(cleanPresets(list))); } catch (e) {}
+  refreshPresetOptions();
+  saveAccountPrefs();
+}
+function savePreset(name) {
+  const clean = String(name || "").trim().slice(0, 60);
+  if (!clean) return null;
+  const profile = {};
+  for (const k of PROFILE_KEYS) profile[k] = PROF[k];
+  const item = {
+    name: clean,
+    savedAt: new Date().toISOString().slice(0, 10),
+    profile,
+    baseline: document.getElementById("bmode")?.value || "min",
+    anchors: document.getElementById("anchors")?.value || "",
+    align: !!document.getElementById("alignx")?.checked,
+    alignMode: document.getElementById("alignmode")?.value || "shift",
+    despike: !!document.getElementById("despike")?.checked,
+    regionNorm: (typeof regNorm === "function" ? regNorm() : document.getElementById("regnorm")?.value) || "share",
+    cropy: !!document.getElementById("cropy")?.checked,
+  };
+  writePresets([item, ...loadPresets().filter(p => p.name.toLowerCase() !== clean.toLowerCase())]);
+  const sel = document.getElementById("pf_preset");
+  if (sel) { sel.value = "saved:" + item.name; profileName = sel.value; }
+  refreshPresetButtons();
+  return item;
+}
+function applyPreset(name) {
+  const p = loadPresets().find(x => x.name.toLowerCase() === String(name || "").trim().toLowerCase());
+  if (!p) return false;
+  applyProfile({ ...PROFILES["sw41-10-50"], ...(p.profile || {}) }, "saved:" + p.name);
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = !!v; };
+  setVal("bmode", p.baseline || "min");
+  setVal("anchors", p.anchors || "");
+  const ag = document.getElementById("anchorsgrp"); if (ag) ag.hidden = (p.baseline || "min") !== "anchors";
+  setChk("alignx", p.align !== false);
+  setVal("alignmode", p.alignMode || "shift");
+  setChk("despike", !!p.despike);
+  setVal("regnorm", p.regionNorm || "share");
+  setChk("cropy", p.cropy !== false);
+  refreshPresetButtons();
+  render();
+  return true;
+}
+function deletePreset(name) {
+  const clean = String(name || "").trim().toLowerCase();
+  const next = loadPresets().filter(x => x.name.toLowerCase() !== clean);
+  if (profileName.toLowerCase() === "saved:" + clean) profileName = "custom";
+  writePresets(next);
+  const sel = document.getElementById("pf_preset");
+  if (sel && !PROFILES[profileName]) sel.value = "custom";
+  refreshPresetButtons();
+}
+function refreshPresetOptions() {
+  const grp = document.getElementById("pf_saved_grp"), sel = document.getElementById("pf_preset");
+  if (!grp || !sel) return;
+  const items = loadPresets();
+  grp.replaceChildren(...items.map(it => {
+    const o = document.createElement("option");
+    o.value = "saved:" + it.name; o.textContent = it.name;
+    return o;
+  }));
+  grp.hidden = !items.length;
+  if ([...sel.options].some(o => o.value === profileName)) sel.value = profileName;
+  refreshPresetButtons();
+  renderPresetDlg();
+}
+function refreshPresetButtons() {
+  const sel = document.getElementById("pf_preset"), del = document.getElementById("pf_del_btn");
+  if (del && sel) del.hidden = !sel.value.startsWith("saved:");
+}
+function ensurePresetDlg() {
+  let d = document.getElementById("presetdlg");
+  if (d) return d;
+  d = document.createElement("dialog");
+  d.id = "presetdlg"; d.setAttribute("aria-labelledby", "presettitle");
+  d.innerHTML = '<div class="pdbar"><strong id="presettitle">Saved gradient presets</strong><button type="button" id="presetClose">Close</button></div>' +
+    '<div class="pdbody"><form class="pdform" id="presetForm"><input id="presetName" type="text" maxlength="60" placeholder="Name this gradient preset…" aria-label="Preset name" required><button type="submit">Save current</button></form>' +
+    '<div class="dim" id="presetErr" hidden></div><div id="presetList"></div></div>';
+  d.addEventListener("click", e => { if (e.target === d) d.close(); });
+  d.querySelector("#presetClose").addEventListener("click", () => d.close());
+  d.querySelector("#presetForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const inp = d.querySelector("#presetName"), err = d.querySelector("#presetErr");
+    const it = savePreset(inp.value);
+    if (!it) { err.textContent = "Enter a preset name."; err.hidden = false; return; }
+    err.hidden = true; inp.value = "";
+  });
+  d.querySelector("#presetList").addEventListener("click", e => {
+    const ap = e.target.closest("[data-papply]");
+    if (ap) { applyPreset(ap.dataset.papply); d.close(); return; }
+    const dl = e.target.closest("[data-pdel]");
+    if (dl) deletePreset(dl.dataset.pdel);
+  });
+  document.body.appendChild(d);
+  return d;
+}
+function renderPresetDlg() {
+  const listEl = document.getElementById("presetList");
+  if (!listEl) return;
+  const items = loadPresets();
+  listEl.innerHTML = items.length ? items.map(it => `<div class="pdrow"><div class="pdmeta"><div class="pdname">${esc(it.name)}</div><div class="pddate">${esc(it.savedAt || "")}</div></div>` +
+    `<button type="button" data-papply="${esc(it.name)}">Load</button><button type="button" data-pdel="${esc(it.name)}">Delete</button></div>`).join("")
+    : '<div class="dim">No saved presets yet.</div>';
+}
+function openPresetDlg() {
+  const d = ensurePresetDlg();
+  renderPresetDlg();
+  if (!d.open) d.showModal ? d.showModal() : d.setAttribute("open", "");
+  d.querySelector("#presetName")?.focus();
+}
+
 // gradient profile inputs
 applyProfile(PROF, profileName);
+refreshPresetOptions();
+document.getElementById("pf_save_btn").addEventListener("click", openPresetDlg);
+document.getElementById("pf_del_btn").addEventListener("click", () => {
+  const v = document.getElementById("pf_preset").value;
+  if (v.startsWith("saved:")) deletePreset(v.slice(6));
+});
 document.getElementById("pf_preset").addEventListener("change", e => {
-  if (PROFILES[e.target.value]) { applyProfile(PROFILES[e.target.value], e.target.value); render(); } else profileName = "custom";
+  const v = e.target.value;
+  if (PROFILES[v]) { applyProfile(PROFILES[v], v); refreshPresetButtons(); render(); }
+  else if (v.startsWith("saved:")) { applyPreset(v.slice(6)); }
+  else { profileName = "custom"; refreshPresetButtons(); }
 });
 for (const k of ["ref80", "lmStart", "w80lo", "w80hi", "stepLo", "stepHi", "g4lo", "g4hi", "d2lo", "d2hi", "spLo", "spHi"])
   document.getElementById("pf_" + k).addEventListener("change", e => {
@@ -2359,7 +2534,82 @@ window.__pav = { addFileText, setBounds: (a,b,c,h,t0) => { bounds.m1=a; bounds.m
   results: computeResults, traces: () => traces, buildXlsx, sensitivity, autoBounds: () => { prepare(); return autoBounds(); }, landmarks: () => landmarks,
   setBlank: i => { traces.forEach((t, k) => { t.blank = (k === i); if (t.blank) t.visible = false; }); renderTraceList(); render(); },
   tidyCsv, settingsHash, contrastTable, scalePairs, sessionObj, applySession, applyProfile, profile: () => PROF, shareUrl, decodeSession,
-  regionCuts, regionSet, regionContrasts, regCols, setZoom: z => { xZoom = z; render(); } };
+  regionCuts, regionSet, regionContrasts, regCols, setZoom: z => { xZoom = z; render(); },
+  presets: loadPresets, savePreset, applyPreset, deletePreset };
+
+(function initCentaevaAccount() {
+  const host = typeof location !== "undefined" ? String(location.hostname || "") : "";
+  const origin = window.__centaevaAccountOrigin || (host === "centaeva.com" || host.endsWith(".centaeva.com") ? "https://centaeva.com" : "");
+  if (!origin) return;
+  const readClMap = () => {
+    const out = {};
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("pav_cl_")) out[k.slice(7)] = localStorage.getItem(k) === "1";
+      }
+    } catch (e) {}
+    return out;
+  };
+  const mergeCl = (a, b) => ({ ...(a && typeof a === "object" ? a : {}), ...(b && typeof b === "object" ? b : {}) });
+  window.CENTAEVA_APP = {
+    app: "polysome",
+    mount: "#cva-account",
+    compact: true,
+    hasTheme: false,
+    getPrefs: () => ({
+      presets: loadPresets(),
+      help_tab: (() => { try { return localStorage.getItem("pav_help_tab") || null; } catch { return null; } })(),
+      ext_open: (() => { try { const v = localStorage.getItem("pav_ext_open"); return v === "1" ? true : v === "0" ? false : null; } catch { return null; } })(),
+      cl: readClMap(),
+    }),
+    mergePrefs: (loc, rem) => ({
+      presets: cleanPresets([...(Array.isArray(rem?.presets) ? rem.presets : []), ...(Array.isArray(loc?.presets) ? loc.presets : [])]),
+      help_tab: rem?.help_tab ?? loc?.help_tab ?? null,
+      ext_open: rem?.ext_open ?? loc?.ext_open ?? null,
+      cl: mergeCl(loc?.cl, rem?.cl),
+    }),
+    applyPrefs: p => {
+      if (!p || typeof p !== "object") return;
+      pavSyncLock = true;
+      try {
+        if (Array.isArray(p.presets)) localStorage.setItem(PRESETS_KEY, JSON.stringify(cleanPresets(p.presets)));
+        if (p.help_tab && document.querySelector(`#help .tabs button[data-tab="${p.help_tab}"]`)) showHelp(p.help_tab, false);
+        if (typeof p.ext_open === "boolean") {
+          extOpen = p.ext_open;
+          localStorage.setItem("pav_ext_open", p.ext_open ? "1" : "0");
+          const exd = document.querySelector("#extwrap details"); if (exd) exd.open = extOpen;
+        }
+        if (p.cl && typeof p.cl === "object") {
+          for (const [k, v] of Object.entries(p.cl)) {
+            if (typeof v !== "boolean") continue;
+            clState[k] = v;
+            localStorage.setItem("pav_cl_" + k, v ? "1" : "0");
+            const el = document.querySelector(`details[data-cl="${k}"]`);
+            if (el) el.open = v;
+          }
+        }
+      } catch (e) {} finally { pavSyncLock = false; }
+      refreshPresetOptions();
+    },
+    resetPrefs: () => {
+      pavSyncLock = true;
+      try {
+        localStorage.removeItem(PRESETS_KEY);
+        localStorage.removeItem("pav_help_tab");
+        localStorage.removeItem("pav_ext_open");
+        for (const k of Object.keys(readClMap())) { delete clState[k]; localStorage.removeItem("pav_cl_" + k); }
+      } catch (e) {} finally { pavSyncLock = false; }
+      refreshPresetOptions();
+    },
+    extraMenuItems: () => [{ label: `Gradient presets (${loadPresets().length})`, run: openPresetDlg }],
+  };
+  if (document.head && document.head.append) {
+    const l = document.createElement("link"); l.rel = "stylesheet"; l.href = `${origin}/account.css`;
+    const s = document.createElement("script"); s.src = `${origin}/account.js`; s.defer = true;
+    document.head.append(l, s);
+  }
+})();
 </script>
 </body>
 </html>
