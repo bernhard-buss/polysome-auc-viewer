@@ -38,7 +38,43 @@ jobs:
         name: Site files only
         run: |
           mkdir _site && cp -r index.html CHANGELOG.md README.md LICENSE _site/
-          printf '/*\n  X-Robots-Tag: noindex, nofollow\n  X-Content-Type-Options: nosniff\n' > _site/_headers
+          node -e '
+            const fs = require("fs"), crypto = require("crypto");
+            const html = fs.readFileSync("_site/index.html", "utf8");
+            const hashes = [];
+            for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+              const attrs = m[1];
+              if (/\bsrc\s*=/.test(attrs)) continue;
+              const tm = attrs.match(/\btype\s*=\s*(?:"([^"]*)"|\x27([^\x27]*)\x27|([^\s>]+))/i);
+              const t = (tm && (tm[1] ?? tm[2] ?? tm[3]) || "").toLowerCase();
+              if (t && t !== "text/javascript" && t !== "application/javascript" && t !== "module") continue;
+              hashes.push("\x27sha256-" + crypto.createHash("sha256").update(m[2], "utf8").digest("base64") + "\x27");
+            }
+            const csp = [
+              "default-src \x27none\x27",
+              "script-src \x27self\x27 " + hashes.join(" ") + " https://centaeva.com",
+              "style-src \x27self\x27 \x27unsafe-inline\x27 https://centaeva.com",
+              "img-src \x27self\x27 data: blob:",
+              "font-src \x27self\x27 data:",
+              "connect-src \x27self\x27 https://centaeva.com",
+              "base-uri \x27none\x27",
+              "object-src \x27none\x27",
+              "form-action \x27none\x27",
+              "frame-ancestors \x27none\x27"
+            ].join("; ");
+            fs.writeFileSync("_site/_headers", [
+              "/*",
+              "  Content-Security-Policy: " + csp,
+              "  X-Content-Type-Options: nosniff",
+              "  X-Frame-Options: DENY",
+              "  Referrer-Policy: strict-origin-when-cross-origin",
+              "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+              "  Strict-Transport-Security: max-age=31536000",
+              "  Cross-Origin-Opener-Policy: same-origin",
+              "  X-Robots-Tag: noindex, nofollow",
+              ""
+            ].join("\n"));
+          '
       - if: env.HAS_TOKEN == 'true'
         name: Deploy
         env:
