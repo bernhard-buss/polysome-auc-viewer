@@ -18,7 +18,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#fafbfc" id="themeMeta">
 <script>
-try{var t=localStorage.getItem("pav_theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";if(t==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(_){}
+try{var t=localStorage.getItem("pav_theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)}catch(_){}
 </script>
 <style>
   :root {
@@ -1949,7 +1949,7 @@ document.querySelectorAll("#results thead th").forEach(th =>
     renderTable();
   }));
 
-function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 const HELP_ICON = tab => `<a class="hl" href="#help" data-help="${tab}" title="open help">ⓘ</a>`;
 
 document.getElementById("dl").addEventListener("click", () => {
@@ -2391,7 +2391,7 @@ document.getElementById("dlx").addEventListener("click", () => {
 // minimal Markdown renderer for CHANGELOG.md (headings, paragraphs, bullets, bold/italic/code/links)
 function mdToHtml(md) {
   const inline = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
-    .replace(/\*([^*]+)\*/g, "<em>$1</em>").replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    .replace(/\*([^*]+)\*/g, "<em>$1</em>").replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, lbl, url) => /^(?:https?:\/\/|#)/.test(url) ? `<a href="${url}" target="_blank" rel="noopener">${lbl}</a>` : lbl);
   let out = "", para = [], list = [];
   const flushP = () => { if (para.length) { out += `<p>${inline(para.join(" "))}</p>`; para = []; } };
   const flushL = () => { if (list.length) { out += `<ul>${list.map(l => `<li>${inline(l)}</li>`).join("")}</ul>`; list = []; } };
