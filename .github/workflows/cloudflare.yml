@@ -6,16 +6,28 @@ name: Cloudflare
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Page and calculation checks
+        run: node tests/page.mjs
+
   cloudflare:
     # The same site files to Cloudflare, at https://polysome.centaeva.com (wrangler.jsonc).
     # Only from a push to main, never from a pull request; one deploy at a time,
     # never cancelled half-way. Only the deploy step sees the token.
+    needs: check
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
