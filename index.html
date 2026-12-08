@@ -15,22 +15,83 @@
 <meta property="og:image:alt" content="The Polysome AUC Viewer with made-up example profiles">
 <meta name="twitter:card" content="summary_large_image">
 <title>Polysome AUC Viewer</title>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fafbfc" id="themeMeta">
+<script>
+try{var t=localStorage.getItem("pav_theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";if(t==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(_){}
+</script>
 <style>
-  :root { --fg:#1a1a1a; --muted:#667; --line:#d8dde2; --accent:#00588b; --mono:#377eb8; --poly:#e6550d; }
+  :root {
+    color-scheme: light;
+    --fg:#1a1a1a; --muted:#667; --line:#d8dde2; --bg:#fafbfc; --panel:#ffffff;
+    --accent:#00588b; --accent-btn:#00588b; --accent-hover:#eef6fb; --on-accent:#ffffff;
+    --mono:#377eb8; --poly:#e6550d; --heavy:#984ea3; --hover-line:#9aa3af;
+    --chip-bg:#f1f4f7; --chip-ink:#334; --badge-bg:#eef2f5; --badge-ink:#556;
+    --ok-bg:#e6f2ea; --ok-ink:#2a7a2a; --warn-bg:#fff1e6; --warn-ink:#a04000; --mid-warn:#7a5a00;
+    --drop-line:#b6c2cc; --tab-bg:#f4f6f8; --th-bg:#f4f6f8; --th-ink:#444; --tip-bg:#eef6fb;
+    --warn2-bg:#fff4ec; --code-bg:#f0f2f4; --help-ink:#333; --sub-ink:#778; --dim-line:#bbb;
+    --kbd-bg:#f4f6f8; --kbd-line:#c7ccd4;
+    --chart-text:#333; --chart-tick:#555; --chart-axis:#888; --chart-line:#999; --chart-grid:#bbb;
+    --chart-legend-bg:#fff; --chart-legend-line:#ddd; --chart-frame:#e3e8ed; --hl-link:#6e7f91;
+    --dlg-shadow:0 18px 60px rgba(20,24,32,.28); --backdrop:rgba(15,23,42,.35);
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --fg:#e6e8ee; --muted:#98a2b3; --line:#2c3340; --bg:#11151b; --panel:#181d25;
+    --accent:#4ea8de; --accent-btn:#0b6ca8; --accent-hover:#1d2b3a; --on-accent:#ffffff;
+    --mono:#5fa3db; --poly:#f0783c; --heavy:#c084d4; --hover-line:#5b667a;
+    --chip-bg:#212732; --chip-ink:#c7d0dc; --badge-bg:#212732; --badge-ink:#b4becc;
+    --ok-bg:#163122; --ok-ink:#5cd68d; --warn-bg:#332012; --warn-ink:#fb923c; --mid-warn:#facc15;
+    --drop-line:#465264; --tab-bg:#212732; --th-bg:#1d232d; --th-ink:#cbd5e1; --tip-bg:#1a2b3c;
+    --warn2-bg:#332012; --code-bg:#232a35; --help-ink:#d1d7e0; --sub-ink:#98a2b3; --dim-line:#4c5666;
+    --kbd-bg:#232a35; --kbd-line:#3b4454;
+    --chart-text:#e2e6ee; --chart-tick:#b0bac8; --chart-axis:#7b8698; --chart-line:#7b8698; --chart-grid:#434d5c;
+    --chart-legend-bg:#181d25; --chart-legend-line:#2c3340; --chart-frame:#2c3340; --hl-link:#8fa0b5;
+    --dlg-shadow:0 18px 60px rgba(0,0,0,.6); --backdrop:rgba(0,0,0,.6);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --fg:#e6e8ee; --muted:#98a2b3; --line:#2c3340; --bg:#11151b; --panel:#181d25;
+      --accent:#4ea8de; --accent-btn:#0b6ca8; --accent-hover:#1d2b3a; --on-accent:#ffffff;
+      --mono:#5fa3db; --poly:#f0783c; --heavy:#c084d4; --hover-line:#5b667a;
+      --chip-bg:#212732; --chip-ink:#c7d0dc; --badge-bg:#212732; --badge-ink:#b4becc;
+      --ok-bg:#163122; --ok-ink:#5cd68d; --warn-bg:#332012; --warn-ink:#fb923c; --mid-warn:#facc15;
+      --drop-line:#465264; --tab-bg:#212732; --th-bg:#1d232d; --th-ink:#cbd5e1; --tip-bg:#1a2b3c;
+      --warn2-bg:#332012; --code-bg:#232a35; --help-ink:#d1d7e0; --sub-ink:#98a2b3; --dim-line:#4c5666;
+      --kbd-bg:#232a35; --kbd-line:#3b4454;
+      --chart-text:#e2e6ee; --chart-tick:#b0bac8; --chart-axis:#7b8698; --chart-line:#7b8698; --chart-grid:#434d5c;
+      --chart-legend-bg:#181d25; --chart-legend-line:#2c3340; --chart-frame:#2c3340; --hl-link:#8fa0b5;
+      --dlg-shadow:0 18px 60px rgba(0,0,0,.6); --backdrop:rgba(0,0,0,.6);
+    }
+  }
   * { box-sizing: border-box; }
   body { font: 14px/1.45 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: var(--fg);
-         margin: 0; padding: 18px 22px; background: #fafbfc; }
-  header.hdr { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 16px;
+         margin: 0; padding: 18px 22px; background: var(--bg); }
+  input, select { background: var(--panel); color: var(--fg); }
+  header.hdr { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 14px;
                margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .hdr-left { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+  .hdr-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
   h1 { font-size: 20px; margin: 0; display: inline; }
-  .cvhome { display: inline-flex; vertical-align: -4px; padding-right: 12px; margin-right: 12px; border-right: 1px solid var(--line); }
+  .cvhome { display: inline-flex; align-items: center; padding-right: 12px; margin-right: 2px; border-right: 1px solid var(--line); }
   .cvhome svg { display: block; border-radius: 6px; }
   .cvhome:hover svg { box-shadow: 0 0 0 2px var(--accent); }
   .cvhome:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
-  .ver { font-size: 12.5px; color: var(--muted); margin-left: 10px; }
-  .hl2 { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .verchip { font-size: 12px; color: var(--muted); text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; white-space: nowrap; background: var(--panel); }
+  .verchip:hover { border-color: var(--hover-line); color: var(--fg); }
+  .ib { width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--fg); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font: inherit; flex: none; }
+  .ib:hover { border-color: var(--hover-line); color: var(--accent); background: var(--panel); }
+  .ib b { font-size: 14px; line-height: 1; }
+  .ib .sun { display: none; }
+  :root[data-theme="dark"] .ib .moon { display: none; }
+  :root[data-theme="dark"] .ib .sun { display: inline; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .ib .moon { display: none; }
+    :root:not([data-theme="light"]) .ib .sun { display: inline; }
+  }
   .ptitle { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
-  .ptitle .pnum { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
+  .ptitle .pnum { width: 22px; height: 22px; border-radius: 50%; background: var(--accent-btn); color: var(--on-accent); font-size: 12px; font-weight: 700;
                   display: inline-flex; align-items: center; justify-content: center; flex: none; }
   .ptitle h2 { font-size: 15px; margin: 0; }
   .ptitle .tbar { margin-left: auto; }
@@ -40,37 +101,37 @@
   body:not(.hasdata) .needsdata { display: none; }
   .empty { border: 1px dashed var(--line); border-radius: 8px; padding: 28px; text-align: center; color: var(--muted); }
   table.stbl { width: auto; font-size: 12.5px; margin-top: 10px; }
-  .cva-slot { display: inline-flex; align-items: center; position: relative; margin-left: auto; }
-  dialog#presetdlg { width: min(480px, 94vw); max-height: min(600px, 86vh); border: 1px solid var(--line); border-radius: 10px; padding: 0; background: #fff; color: var(--ink); }
-  dialog#presetdlg::backdrop { background: rgba(15, 23, 42, .35); }
-  .pdbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: #fafbfc; }
+  .cva-slot { display: inline-flex; align-items: center; position: relative; }
+  dialog#presetdlg { width: min(480px, 94vw); max-height: min(600px, 86vh); border: 1px solid var(--line); border-radius: 10px; padding: 0; background: var(--panel); color: var(--fg); box-shadow: var(--dlg-shadow); }
+  dialog#presetdlg::backdrop { background: var(--backdrop); }
+  .pdbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--bg); }
   .pdbody { padding: 14px; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
   .pdform { display: flex; gap: 8px; }
-  .pdform input { flex: 1; min-width: 0; font: inherit; padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px; }
-  .pdrow { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fafbfc; }
+  .pdform input { flex: 1; min-width: 0; font: inherit; padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--fg); }
+  .pdrow { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
   .pdrow .pdmeta { flex: 1; min-width: 0; }
   .pdrow .pdname { font-weight: 600; word-break: break-word; }
   .pdrow .pddate { font-size: 12px; color: var(--muted); }
   table.stbl th, table.stbl td { padding: 4px 9px; text-align: left; white-space: nowrap; }
   table.stbl input { padding: 1px 4px; border: 1px solid var(--line); border-radius: 3px; font-size: 12px; }
   table.stbl tr.excl td { opacity: .55; }
-  .chip { display: inline-block; padding: 1px 7px; border-radius: 999px; background: #f1f4f7; font-size: 11.5px; color: #334; margin: 2px 3px 2px 0; white-space: nowrap; }
+  .chip { display: inline-block; padding: 1px 7px; border-radius: 999px; background: var(--chip-bg); font-size: 11.5px; color: var(--chip-ink); margin: 2px 3px 2px 0; white-space: nowrap; }
   .chip b { color: var(--muted); font-weight: 600; margin-right: 3px; }
-  .chip.sep { background: none; padding: 0 2px; color: #bbb; }
-  .badge.warn { background: #fff1e6; color: #a04000; }
-  .badge.ok { background: #e6f2ea; color: #2a7a2a; }
+  .chip.sep { background: none; padding: 0 2px; color: var(--dim-line); }
+  .badge.warn { background: var(--warn-bg); color: var(--warn-ink); }
+  .badge.ok { background: var(--ok-bg); color: var(--ok-ink); }
   .qcs { display: flex; flex-wrap: wrap; gap: 3px; }
-  details.cl { margin-top: 6px; } details.cl summary { cursor: pointer; list-style: none; font-size: 12.5px; color: #334; }
+  details.cl { margin-top: 6px; } details.cl summary { cursor: pointer; list-style: none; font-size: 12.5px; color: var(--chip-ink); }
   details.cl summary::-webkit-details-marker { display: none; }
   details.cl summary::before { content: "▸ "; color: var(--muted); } details.cl[open] summary::before { content: "▾ "; }
   #results th { font-size: 12px; } #results td { padding: 5px 8px; }
   #results td:first-child { white-space: nowrap; }
   footer { margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); display: flex; gap: 16px; flex-wrap: wrap; }
   footer a { color: var(--accent); text-decoration: none; }
-  .panel { background:#fff; border:1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; }
-  #drop { border: 2px dashed #b6c2cc; border-radius: 8px; padding: 18px; text-align: center; color: var(--muted);
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; }
+  #drop { border: 2px dashed var(--drop-line); border-radius: 8px; padding: 18px; text-align: center; color: var(--muted);
           cursor: pointer; transition: background .15s; }
-  #drop.hover { background: #eef6fb; border-color: var(--accent); }
+  #drop.hover { background: var(--accent-hover); border-color: var(--accent); }
   #drop input { display: none; }
   .traces { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; }
   .traces label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
@@ -85,18 +146,19 @@
   .controls input[type=number] { width: 70px; padding: 3px 5px; border: 1px solid var(--line); border-radius: 4px; }
   .controls select { padding: 3px 5px; border: 1px solid var(--line); border-radius: 4px; }
   #chartwrap { position: relative; }
-  svg { display: block; width: 100%; height: auto; background: #fff; }
+  .panel svg { display: block; width: 100%; height: auto; background: var(--panel); }
   .bl { cursor: ew-resize; }
   table { border-collapse: collapse; width: 100%; }
   th, td { text-align: right; padding: 5px 10px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
   th:first-child, td:first-child { text-align: left; }
   th { color: var(--muted); font-weight: 600; }
   td.ratio { font-weight: 700; }
-  button { padding: 6px 12px; border: 1px solid var(--accent); color: var(--accent); background: #fff;
+  button:not(.ib):not(.cva-loginbtn):not(.cva-avatar) { padding: 6px 12px; border: 1px solid var(--accent); color: var(--accent); background: var(--panel);
            border-radius: 5px; cursor: pointer; font-size: 13px; }
-  button:hover { background: #eef6fb; }
+  button:not(.ib):not(.cva-loginbtn):not(.cva-avatar):hover { background: var(--accent-hover); }
   .note { color: var(--muted); font-size: 12.5px; margin-top: 8px; }
-  .warn { color: #a04000; font-size: 12.5px; margin-top: 6px; }
+  .hdr .note { margin-top: 0; }
+  .warn { color: var(--warn-ink); font-size: 12.5px; margin-top: 6px; }
   .legendline { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
   b.mono { color: var(--mono); } b.poly { color: var(--poly); }
   .ctl { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: stretch; margin-bottom: 8px; }
@@ -106,11 +168,11 @@
   .fgrid input[type=number], .frow input[type=text] { width: 68px; padding: 3px 5px; border: 1px solid var(--line); border-radius: 4px; }
   .frow input[type=text] { width: 150px; }
   .lbl { font-weight: 600; white-space: nowrap; }
-  .lbl.heavy { color: #984ea3; }
+  .lbl.heavy { color: var(--heavy); }
   .dim { color: var(--muted); font-size: 12px; }
   .fact { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
-  .badge { font-size: 11.5px; padding: 2px 9px; border-radius: 999px; background: #eef2f5; color: #556; }
-  .badge.auto { background: #e6f2ea; color: #2a7a2a; }
+  .badge { font-size: 11.5px; padding: 2px 9px; border-radius: 999px; background: var(--badge-bg); color: var(--badge-ink); }
+  .badge.auto { background: var(--ok-bg); color: var(--ok-ink); }
   .frow { display: flex; align-items: center; gap: 8px; margin: 4px 0 6px; }
   .frow[hidden] { display: none; }
   details.prof { padding: 4px 12px 8px; }
@@ -119,7 +181,7 @@
   details.prof summary::before { content: "▸ "; } details.prof[open] summary::before { content: "▾ "; }
   .pgrid { display: grid; grid-template-columns: auto auto; gap: 6px 12px; align-items: center; margin-top: 6px; font-size: 12.5px; }
   .pgrid input[type=number] { width: 62px; padding: 2px 4px; border: 1px solid var(--line); border-radius: 4px; }
-  .ratio .sub2 { display: block; font-size: 10.5px; color: #778; font-weight: 400; white-space: nowrap; }
+  .ratio .sub2 { display: block; font-size: 10.5px; color: var(--sub-ink); font-weight: 400; white-space: nowrap; }
   #hover text { font-size: 11px; } .chartlegend text { font-size: 10.5px; }
   .sessline { font-size: 12px; color: var(--muted); margin-top: 4px; }
   details.extd { margin-top: 12px; } details.extd summary { cursor: pointer; list-style: none; }
@@ -128,13 +190,21 @@
   .frow select { padding: 3px 5px; border: 1px solid var(--line); border-radius: 4px; max-width: 300px; }
   .frow .lbl { min-width: 96px; }
   label.chk { display: flex; align-items: center; gap: 6px; margin: 6px 0 0; cursor: pointer; }
-  a.hl { text-decoration: none; color: #9ab; font-size: 12px; margin-left: 4px; vertical-align: 1px; cursor: pointer; }
+  a.hl { text-decoration: none; color: var(--hl-link); font-size: 12px; margin-left: 4px; vertical-align: 1px; cursor: pointer; }
   a.hl:hover { color: var(--accent); }
-  /* help panel */
+  /* help dialog */
+  dialog#help { width: min(980px, 95vw); height: min(760px, 90vh); padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--fg); box-shadow: var(--dlg-shadow); }
+  dialog#help::backdrop { background: var(--backdrop); }
+  .hwrap { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; }
+  .hbar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--bg); }
+  .hbar .ptitle { margin: 0; }
+  .hkeys { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  kbd { font: 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; border: 1px solid var(--kbd-line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--kbd-bg); color: var(--fg); }
+  .hbody { padding: 14px 18px 22px; overflow: auto; }
   .help .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-  .help .tabs button { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: #f4f6f8; color: var(--fg); font-size: 12.5px; }
-  .help .tabs button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .help section { max-width: 980px; font-size: 13px; line-height: 1.5; color: #333; }
+  .help .tabs button { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--tab-bg); color: var(--fg); font-size: 12.5px; }
+  .help .tabs button.active { background: var(--accent-btn); border-color: var(--accent-btn); color: var(--on-accent); }
+  .help section { max-width: 980px; font-size: 13px; line-height: 1.5; color: var(--help-ink); }
   .help section[hidden] { display: none; }
   .help h3 { font-size: 13.5px; margin: 14px 0 6px; color: var(--fg); }
   .help h3:first-child { margin-top: 0; }
@@ -144,15 +214,15 @@
   .help li b, .help p b { color: var(--fg); }
   .help table { width: auto; border-collapse: collapse; margin: 6px 0 10px; font-size: 12.5px; }
   .help th, .help td { text-align: left; vertical-align: top; padding: 5px 10px; border-bottom: 1px solid var(--line); }
-  .help th { background: #f4f6f8; color: #444; font-weight: 600; }
+  .help th { background: var(--th-bg); color: var(--th-ink); font-weight: 600; }
   .help td:first-child { white-space: nowrap; font-weight: 600; color: var(--fg); }
-  .help .tip { background: #eef6fb; border-left: 3px solid var(--accent); padding: 6px 10px; margin: 8px 0; border-radius: 0 4px 4px 0; }
-  .help .warn2 { background: #fff4ec; border-left: 3px solid #e6550d; padding: 6px 10px; margin: 8px 0; border-radius: 0 4px 4px 0; }
-  .help code { background: #f0f2f4; padding: 0 4px; border-radius: 3px; }
+  .help .tip { background: var(--tip-bg); border-left: 3px solid var(--accent); padding: 6px 10px; margin: 8px 0; border-radius: 0 4px 4px 0; }
+  .help .warn2 { background: var(--warn2-bg); border-left: 3px solid var(--poly); padding: 6px 10px; margin: 8px 0; border-radius: 0 4px 4px 0; }
+  .help code { background: var(--code-bg); padding: 0 4px; border-radius: 3px; }
   .help h4 { font-size: 13px; margin: 12px 0 4px; }
   /* the chart: a vertical swipe scrolls the page, a sideways drag moves a boundary or zooms */
   #chart { touch-action: pan-y; }
-  .chartkey { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: 12px; color: #333; }
+  .chartkey { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: 12px; color: var(--help-ink); }
   .chartkey span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
   .chartkey i { display: inline-block; width: 16px; height: 0; border-top: 2px solid; }
   /* phones: one column, wide tables scroll sideways with the sample name kept in view,
@@ -161,7 +231,7 @@
     body { padding: 12px 10px; }
     .panel { padding: 10px; }
     h1 { font-size: 18px; }
-    .cvhome { padding-right: 8px; margin-right: 8px; }
+    .cvhome { padding-right: 8px; margin-right: 2px; }
     .ptitle { flex-wrap: wrap; }
     .ptitle .tbar { margin-left: 0; width: 100%; }
     .tbar label { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; width: 100%; }
@@ -171,24 +241,32 @@
     .frow select, label.chk select { max-width: 100%; min-width: 0; }
     .frow .lbl { min-width: 0; }
     input, select, textarea { font-size: 16px; }
-    button { padding: 7px 12px; }
+    button:not(.ib):not(.cva-loginbtn):not(.cva-avatar) { padding: 7px 12px; }
     #drop { padding: 14px 10px; }
     .panel table { display: block; overflow-x: auto; max-width: 100%; width: auto; -webkit-overflow-scrolling: touch; }
-    #results th:first-child, #results td:first-child { position: sticky; left: 0; background: #fff; z-index: 1; }
+    #results th:first-child, #results td:first-child { position: sticky; left: 0; background: var(--panel); z-index: 1; }
     #results th, #results td, #sizedist th, #sizedist td, #ext th, #ext td, #contrasts th, #contrasts td, #scale th, #scale td,
     table.stbl td { white-space: nowrap; }
     #results .qcs { flex-wrap: nowrap; }
     .tbar .sep { display: none; }
     .help td:first-child { white-space: normal; }
+    dialog#help { width: 100%; height: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; border-radius: 0; }
+    .hkeys { display: none; }
   }
 </style>
 </head>
 <body>
 <header class="hdr">
-  <div><a class="cvhome" href="https://centaeva.com" target="_blank" rel="noopener" title="Centaeva: all tools (new tab)" aria-label="Centaeva: all tools (opens in a new tab)"><svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f6b88"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M22.4 9.6A9 9 0 1 0 22.4 22.4"/><path d="M19.2 13.2a4.4 4.4 0 1 0 0 5.6"/></g><circle cx="24.2" cy="16" r="2.1" fill="#fff"/></svg></a><h1>Polysome AUC Viewer</h1><span class="ver"><b id="ver"></b><a class="hl" href="#help" data-help="changelog" title="Help: changelog">ⓘ</a></span></div>
-  <div class="note">BioComp Triax exports or two-column position/OD files · trace files stay in this browser (optional account syncs gradient presets only) ·
-    <a class="hl2" href="#help" data-help="start">Help</a></div>
-  <span id="cva-account" class="cva-slot"></span>
+  <div class="hdr-left"><a class="cvhome" href="https://centaeva.com" target="_blank" rel="noopener" title="Centaeva: all tools (new tab)" aria-label="Centaeva: all tools (opens in a new tab)"><svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0f6b88"/><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M22.4 9.6A9 9 0 1 0 22.4 22.4"/><path d="M19.2 13.2a4.4 4.4 0 1 0 0 5.6"/></g><circle cx="24.2" cy="16" r="2.1" fill="#fff"/></svg></a><h1>Polysome AUC Viewer</h1><a class="verchip" href="#help" data-help="changelog" title="Version — open the changelog"><span id="ver"></span></a></div>
+  <div class="note">BioComp Triax exports or two-column position/OD files · trace files stay in this browser (optional account syncs gradient presets only)</div>
+  <div class="hdr-right">
+    <button type="button" id="themebtn" class="ib" aria-label="Dark mode" title="Dark mode" aria-pressed="false">
+      <svg class="moon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 10.1A5.6 5.6 0 015.9 2.8a5.6 5.6 0 107.3 7.3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      <svg class="sun" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </button>
+    <button type="button" id="helpbtn" class="ib" data-help="start" title="Help (press ?)" aria-label="Help"><b>?</b></button>
+    <span id="cva-account" class="cva-slot"></span>
+  </div>
 </header>
 
 <div class="panel">
@@ -297,31 +375,38 @@
   <div id="scale"></div>
 </div>
 
-<div class="panel help" id="help">
-  <div class="ptitle"><span class="pnum">?</span><h2>Help</h2></div>
-  <div class="tabs" style="margin-top:8px">
-    <button data-tab="start" class="active">Quick start</button>
-    <button data-tab="pipeline">Pipeline &amp; landmarks</button>
-    <button data-tab="baseline">Baselines</button>
-    <button data-tab="metrics">Metrics</button>
-    <button data-tab="qc">QC flags</button>
-    <button data-tab="stats">Sensitivity &amp; contrasts</button>
-    <button data-tab="files">Files &amp; export</button>
-    <button data-tab="changelog">Changelog</button>
-  </div>
+<dialog class="help" id="help" closedby="any" aria-labelledby="helptitle">
+  <div class="hwrap">
+    <div class="hbar">
+      <div class="ptitle"><span class="pnum">?</span><h2 id="helptitle">Help</h2></div>
+      <span class="hkeys"><kbd>?</kbd> opens · <kbd>Esc</kbd> closes</span>
+      <button type="button" id="hclose" aria-label="Close help">Close</button>
+    </div>
+    <div class="hbody">
+      <div class="tabs">
+        <button data-tab="start" class="active">Quick start</button>
+        <button data-tab="pipeline">Pipeline &amp; landmarks</button>
+        <button data-tab="baseline">Baselines</button>
+        <button data-tab="metrics">Metrics</button>
+        <button data-tab="qc">QC flags</button>
+        <button data-tab="stats">Sensitivity &amp; contrasts</button>
+        <button data-tab="files">Files &amp; export</button>
+        <button data-tab="changelog">Changelog</button>
+      </div>
 
-  <section data-tab="start">
-    <h3>A typical session</h3>
-    <ol>
-      <li><b>Load</b> the single-trace instrument exports (one CSV per sample). Add an empty-gradient run if you have one and select it as <b>Blank gradient</b>. Returning to an analysis? <b>Load session</b> first, then the same files.</li>
-      <li><b>Check the landmark line</b> under the chart: 40S / 60S / 80S positions, valleys g1–g4, and the pure-offset verdict. If a sample's valleys deviate, its QC flag tells you.</li>
-      <li><b>Auto-set boundaries</b> (done automatically on load; press the button again after adding or hiding samples). Drag the lines only if the rule puts one somewhere obviously wrong — and then keep it there for every sample.</li>
-      <li>Tick <b>remove spikes</b>; keep the <b>flat — minimum</b> baseline unless you loaded a blank.</li>
-      <li>Fill in <b>block</b>, <b>group</b> and (if recorded) <b>loaded A260</b> per sample, type the <b>contrasts</b> you planned, then <b>Lock settings</b>.</li>
-      <li>Read the results table together with its <b>QC</b> column and the <b>sensitivity</b> range; export the tidy table for statistics and <b>Save session</b> for the notebook.</li>
-    </ol>
-    <div class="tip">Decide metric, baseline, boundary rule and exclusion criteria <em>before</em> looking at the ratios. The lock stamps a settings hash on every export so later changes are visible.</div>
-  </section>
+      <section data-tab="start">
+        <h3>A typical session</h3>
+        <ol>
+          <li><b>Load</b> the single-trace instrument exports (one CSV per sample). Add an empty-gradient run if you have one and select it as <b>Blank gradient</b>. Returning to an analysis? <b>Load session</b> first, then the same files.</li>
+          <li><b>Check the landmark line</b> under the chart: 40S / 60S / 80S positions, valleys g1–g4, and the pure-offset verdict. If a sample's valleys deviate, its QC flag tells you.</li>
+          <li><b>Auto-set boundaries</b> (done automatically on load; press the button again after adding or hiding samples). Drag the lines only if the rule puts one somewhere obviously wrong — and then keep it there for every sample.</li>
+          <li>Tick <b>remove spikes</b>; keep the <b>flat — minimum</b> baseline unless you loaded a blank.</li>
+          <li>Fill in <b>block</b>, <b>group</b> and (if recorded) <b>loaded A260</b> per sample, type the <b>contrasts</b> you planned, then <b>Lock settings</b>.</li>
+          <li>Read the results table together with its <b>QC</b> column and the <b>sensitivity</b> range; export the tidy table for statistics and <b>Save session</b> for the notebook.</li>
+        </ol>
+        <div class="tip">Decide metric, baseline, boundary rule and exclusion criteria <em>before</em> looking at the ratios. The lock stamps a settings hash on every export so later changes are visible.</div>
+        <p><b>Help &amp; dark mode:</b> Press <kbd>?</kbd> or <b>?</b> in the header to open Help. The moon/sun button in the header switches between light and dark mode (matching your system setting until you pick one; synced across Centaeva tools when signed in).</p>
+      </section>
 
   <section data-tab="pipeline" hidden>
     <h3>What happens to each trace, in order</h3>
@@ -461,7 +546,9 @@
       <tr><td>Tidy CSV</td><td>long format (sample × metric, with block/group/scan time/exclusion and the sensitivity range) — the input for statistics in R</td></tr>
       <tr><td>Excel</td><td><b>Summary</b> (all results, settings, combined chart in the viewer's colours), one tab per sample with its data and a native chart (positions as displayed, i.e. aligned; y-axes capped when the y-fit is on), <b>Regions</b> (the partition per sample with a stacked bar chart of the shares), <b>Sensitivity</b> and <b>Contrasts</b> sheets (the latter with the per-region contrasts)</td></tr></table>
   </section>
-</div>
+    </div>
+  </div>
+</dialog>
 
 <footer><span>Polysome AUC Viewer <span id="ver2"></span></span><span>MIT License · © 2026 ETH Zurich</span></footer>
 
@@ -1131,20 +1218,20 @@ function render() {
   s += `<rect x="${sx(bounds.m1)}" y="${MT}" width="${Math.max(0, sx(bounds.m2)-sx(bounds.m1))}" height="${H-MT-MB}" fill="#377eb8" opacity="0.07"/>`;
   s += `<rect x="${sx(bounds.m2)}" y="${MT}" width="${Math.max(0, sx(bounds.p3)-sx(bounds.m2))}" height="${H-MT-MB}" fill="#e6550d" opacity="0.07"/>`;
   // axes + ticks
-  s += `<line x1="${ML}" y1="${sy(ymin)}" x2="${W-MR}" y2="${sy(ymin)}" stroke="#888"/>`;
-  s += `<line x1="${ML}" y1="${MT}" x2="${ML}" y2="${H-MB}" stroke="#888"/>`;
+  s += `<line x1="${ML}" y1="${sy(ymin)}" x2="${W-MR}" y2="${sy(ymin)}" stroke="var(--chart-axis)"/>`;
+  s += `<line x1="${ML}" y1="${MT}" x2="${ML}" y2="${H-MB}" stroke="var(--chart-axis)"/>`;
   const xt = niceTicks(xmin, xmax, narrowChart ? 5 : 8), yt = niceTicks(ymin, ymax, narrowChart ? 5 : 6);
-  for (const v of xt) s += `<line x1="${sx(v)}" y1="${H-MB}" x2="${sx(v)}" y2="${H-MB+5}" stroke="#888"/>` +
-    `<text x="${sx(v)}" y="${H-MB+18}" font-size="11" text-anchor="middle" fill="#555">${v}</text>`;
-  for (const v of yt) s += `<line x1="${ML-5}" y1="${sy(v)}" x2="${ML}" y2="${sy(v)}" stroke="#888"/>` +
-    `<text x="${ML-8}" y="${sy(v)+4}" font-size="11" text-anchor="end" fill="#555">${+v.toFixed(3)}</text>`;
-  s += `<text x="${(ML+W-MR)/2}" y="${H-6}" font-size="12" text-anchor="middle" fill="#333">Position (mm)</text>`;
-  s += `<text transform="translate(14 ${(MT+H-MB)/2}) rotate(-90)" font-size="12" text-anchor="middle" fill="#333">OD 260 nm</text>`;
+  for (const v of xt) s += `<line x1="${sx(v)}" y1="${H-MB}" x2="${sx(v)}" y2="${H-MB+5}" stroke="var(--chart-axis)"/>` +
+    `<text x="${sx(v)}" y="${H-MB+18}" font-size="11" text-anchor="middle" fill="var(--chart-tick)">${v}</text>`;
+  for (const v of yt) s += `<line x1="${ML-5}" y1="${sy(v)}" x2="${ML}" y2="${sy(v)}" stroke="var(--chart-axis)"/>` +
+    `<text x="${ML-8}" y="${sy(v)+4}" font-size="11" text-anchor="end" fill="var(--chart-tick)">${+v.toFixed(3)}</text>`;
+  s += `<text x="${(ML+W-MR)/2}" y="${H-6}" font-size="12" text-anchor="middle" fill="var(--chart-text)">Position (mm)</text>`;
+  s += `<text transform="translate(14 ${(MT+H-MB)/2}) rotate(-90)" font-size="12" text-anchor="middle" fill="var(--chart-text)">OD 260 nm</text>`;
   // polysome partition: alternating tints per n-mer region, the tail in the heavy colour;
   // a cut that fell back to the apex midpoint (shallow valley) is drawn dotted
   const RS = regionSet();
   RS.forEach((g, i) => {
-    s += `<rect x="${sx(g.a)}" y="${MT}" width="${Math.max(0, sx(g.b)-sx(g.a))}" height="${H-MT-MB}" fill="${g.tail ? "#984ea3" : (i % 2 ? "#e6550d" : "#fff")}" opacity="${g.tail ? 0.08 : i % 2 ? 0.05 : 0}"/>`;
+    s += `<rect x="${sx(g.a)}" y="${MT}" width="${Math.max(0, sx(g.b)-sx(g.a))}" height="${H-MT-MB}" fill="${g.tail ? "#984ea3" : (i % 2 ? "#e6550d" : "none")}" opacity="${g.tail ? 0.08 : i % 2 ? 0.05 : 0}"/>`;
     if (g.cut && g.cut.lab !== "heavy")
       s += `<line x1="${sx(g.a)}" y1="${MT}" x2="${sx(g.a)}" y2="${H-MB}" stroke="#a77" stroke-width="1" stroke-dasharray="${g.cut.rule === "midpoint" ? "2 3" : "6 3"}" opacity="0.6"/>`;
   });
@@ -1187,10 +1274,10 @@ function render() {
   let keyHtml = "";
   if (narrowChart) keyHtml = `<div class="chartkey">` + vis.map(t => `<span><i style="border-color:${t.color}${t.meta && t.meta.excl ? ";border-top-style:dashed" : ""}"></i>${esc(t.name)}</span>`).join("") + `</div>`;
   else { const lw = 150, lh = 6 + 13 * vis.length, lx = W - MR - lw - 4, ly = MT + 4;
-    s += `<g class="chartlegend"><rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" fill="#fff" opacity="0.85" stroke="#ddd"/>`;
+    s += `<g class="chartlegend"><rect x="${lx}" y="${ly}" width="${lw}" height="${lh}" fill="var(--chart-legend-bg)" opacity="0.88" stroke="var(--chart-legend-line)"/>`;
     vis.forEach((t, i) => { const yy = ly + 12 + 13 * i;
       s += `<line x1="${lx+6}" y1="${yy-3}" x2="${lx+22}" y2="${yy-3}" stroke="${t.color}" stroke-width="2"${t.meta && t.meta.excl ? ' stroke-dasharray="4 3"' : ""}/>` +
-           `<text x="${lx+27}" y="${yy}" fill="#333">${esc(t.name.length > 20 ? t.name.slice(0, 19) + "…" : t.name)}</text>`; });
+           `<text x="${lx+27}" y="${yy}" fill="var(--chart-text)">${esc(t.name.length > 20 ? t.name.slice(0, 19) + "…" : t.name)}</text>`; });
     s += `</g>`; }
   // consensus landmark ticks (aligned): 40S / 60S / 80S peaks and the g1..g4 valleys
   if (landmarks) {
@@ -1198,22 +1285,22 @@ function render() {
     let lastTop = -Infinity, lastBot = -Infinity;
     for (const [k, lab] of [["x40", "40S"], ["x60", "60S"], ["x80", "80S"], ["n2", "2×"], ["n3", "3×"], ["n4", "4×"], ["n5", "5×"]]) if (landmarks[k] != null) {
       const x = sx(landmarks[k]);
-      s += `<line x1="${x}" y1="${MT}" x2="${x}" y2="${MT+8}" stroke="#333"/>`;
+      s += `<line x1="${x}" y1="${MT}" x2="${x}" y2="${MT+8}" stroke="var(--chart-text)"/>`;
       if (narrowChart && x - lastTop < 6.5 * (lab.length + 1)) continue;
-      s += `<text x="${x}" y="${MT+18}" font-size="10" text-anchor="middle" fill="#333">${lab}</text>`; lastTop = x;
+      s += `<text x="${x}" y="${MT+18}" font-size="10" text-anchor="middle" fill="var(--chart-text)">${lab}</text>`; lastTop = x;
     }
     for (const [k, lab] of [["g1", "g1"], ["g2", "g2"], ["g3", "g3"], ["g4", "g4"], ["v23", "2|3"], ["v34", "3|4"], ["v45", "4|5"]]) if (landmarks[k] != null) {
       const x = sx(landmarks[k]);
       if (narrowChart && x - lastBot < 6 * (lab.length + 1)) continue;
-      s += `<text x="${x}" y="${H-MB-4}" font-size="9.5" text-anchor="middle" fill="#888">${lab}</text>`; lastBot = x;
+      s += `<text x="${x}" y="${H-MB-4}" font-size="9.5" text-anchor="middle" fill="var(--chart-axis)">${lab}</text>`; lastBot = x;
     }
   }
   // region labels (1× … ≥n×) centred in each region, above the valley labels
   if (bounds.m1 != null) for (const g of [{ a: bounds.m1, b: bounds.m2, label: "1" }].concat(RS))
-    if (sx(g.b) - sx(g.a) > 22) s += `<text x="${(sx(g.a)+sx(g.b))/2}" y="${H-MB-16}" font-size="10" text-anchor="middle" fill="#667">${g.label}×</text>`;
-  const BL = [["m1", "#377eb8", "mono ▸"], ["m2", "#555", "◂ mono | poly ▸"], ["p3", "#e6550d", "◂ poly"]];
+    if (sx(g.b) - sx(g.a) > 22) s += `<text x="${(sx(g.a)+sx(g.b))/2}" y="${H-MB-16}" font-size="10" text-anchor="middle" fill="var(--muted)">${g.label}×</text>`;
+  const BL = [["m1", "#377eb8", "mono ▸"], ["m2", "var(--chart-tick)", "◂ mono | poly ▸"], ["p3", "#e6550d", "◂ poly"]];
   if (heavyOn()) BL.splice(2, 0, ["h", "#984ea3", "heavy ▸"]);
-  if (Number.isFinite(bounds.t0)) BL.unshift(["t0", "#999", "total ▸"]);
+  if (Number.isFinite(bounds.t0)) BL.unshift(["t0", "var(--chart-line)", "total ▸"]);
   BL.forEach(([k, col, lab], bi) => {
     const px = sx(bounds[k]), hw = narrowChart ? 28 : 12;
     s += `<line class="bl" data-k="${k}" x1="${px}" y1="${MT}" x2="${px}" y2="${H-MB}" stroke="${col}" stroke-width="2" stroke-dasharray="5 3"/>`;
@@ -1221,7 +1308,7 @@ function render() {
     s += narrowChart ? `<text x="${px+3}" y="${MT+34+11*(bi%2)}" font-size="10" fill="${col}">${bounds[k].toFixed(1)}</text>`
                      : `<text x="${px+4}" y="${MT+12}" font-size="10.5" fill="${col}">${lab} ${bounds[k].toFixed(1)}</text>`;
   });
-  if (xZoom) s += `<text data-act="unzoom" x="${ML+6}" y="${H-MB-4}" font-size="10.5" fill="#00588b" style="cursor:pointer">zoomed ${xmin.toFixed(1)}–${xmax.toFixed(1)} mm — ${narrowChart ? "tap here" : "double-click, or click here,"} to reset</text>`;
+  if (xZoom) s += `<text data-act="unzoom" x="${ML+6}" y="${H-MB-4}" font-size="10.5" fill="var(--accent)" style="cursor:pointer">zoomed ${xmin.toFixed(1)}–${xmax.toFixed(1)} mm — ${narrowChart ? "tap here" : "double-click, or click here,"} to reset</text>`;
   s += `<g id="hover" pointer-events="none"></g></svg>`;
   wrap.innerHTML = s + keyHtml;
 
@@ -1235,12 +1322,12 @@ function render() {
   const showHover = (x, sel) => {
     if (x < xmin || x > xmax) { hover.innerHTML = ""; return; }
     let h = "";
-    if (sel) h += `<rect x="${sx(Math.min(sel[0], sel[1]))}" y="${MT}" width="${Math.abs(sx(sel[1]) - sx(sel[0]))}" height="${H-MT-MB}" fill="#00588b" opacity="0.08"/>`;
-    h += `<line x1="${sx(x)}" y1="${MT}" x2="${sx(x)}" y2="${H-MB}" stroke="#999" stroke-dasharray="2 2"/>`;
+    if (sel) h += `<rect x="${sx(Math.min(sel[0], sel[1]))}" y="${MT}" width="${Math.abs(sx(sel[1]) - sx(sel[0]))}" height="${H-MT-MB}" fill="var(--accent)" opacity="0.08"/>`;
+    h += `<line x1="${sx(x)}" y1="${MT}" x2="${sx(x)}" y2="${H-MB}" stroke="var(--chart-line)" stroke-dasharray="2 2"/>`;
     const lines = [`${x.toFixed(1)} mm`].concat(vis.map(t => `${t.name.length > 16 ? t.name.slice(0, 15) + "…" : t.name}: ${interp(t, x).toFixed(4)}`));
     const bw = 150, bh = 8 + 13 * lines.length, right = sx(x) + 12 + bw < W - MR, bx = right ? sx(x) + 12 : sx(x) - 12 - bw, by = MT + 30;
-    h += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="#fff" opacity="0.92" stroke="#ccc"/>`;
-    lines.forEach((l, i) => { const col = i ? vis[i - 1].color : "#333";
+    h += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="var(--chart-legend-bg)" opacity="0.94" stroke="var(--chart-legend-line)"/>`;
+    lines.forEach((l, i) => { const col = i ? vis[i - 1].color : "var(--chart-text)";
       h += `<text x="${bx+6}" y="${by+13+13*i}" fill="${col}"${i ? "" : ' font-weight="600"'}>${esc(l)}</text>`; });
     hover.innerHTML = h;
   };
@@ -1402,7 +1489,7 @@ function renderSizeDist(rows) {
   let svg = `<svg viewBox="0 0 ${Wd} ${top + RH * order.length + (legRows ? 10 + 16 * legRows : 24)}" style="max-width:${Wd}px">`;
   order.forEach((r, i) => {
     const y = top + RH * i; let x = LX + LW;
-    svg += `<text x="${LX}" y="${y + 15}" font-size="11.5" fill="#333">${esc((r.meta.block ? r.meta.block + " · " : "") + (r.name.length > nameMax ? r.name.slice(0, nameMax - 1) + "…" : r.name))}</text>`;
+    svg += `<text x="${LX}" y="${y + 15}" font-size="11.5" fill="var(--chart-text)">${esc((r.meta.block ? r.meta.block + " · " : "") + (r.name.length > nameMax ? r.name.slice(0, nameMax - 1) + "…" : r.name))}</text>`;
     if (sdRef) {
       // fold vs the reference group's mean share in the same block (overall mean if the block has none)
       const ref = k => { const inB = rows.filter(q => q.meta.group === sdRef && q.meta.block === r.meta.block), pool = inB.length ? inB : rows.filter(q => q.meta.group === sdRef);
@@ -1411,8 +1498,8 @@ function renderSizeDist(rows) {
       T.forEach((g, k) => { const l2 = Math.log2(r.regs[k + 1].f / ref(k)), cx = x + cw * k, mid = cx + cw / 2, sc = cw / 2 / 2;   // ±2 log2 units fill half a cell
         if (Number.isFinite(l2)) { const w = Math.min(cw / 2, Math.abs(l2) * sc);
           svg += `<rect x="${l2 < 0 ? mid - w : mid}" y="${y + 3}" width="${w}" height="${RH - 6}" fill="${l2 < 0 ? "#377eb8" : "#e6550d"}" opacity="0.8"/>` +
-                 `<text x="${mid + (l2 < 0 ? 4 : -4)}" y="${y + 15}" font-size="10" text-anchor="${l2 < 0 ? "start" : "end"}" fill="#333">${l2 >= 0 ? "+" : ""}${l2.toFixed(2)}</text>`; }
-        svg += `<line x1="${mid}" y1="${y + 1}" x2="${mid}" y2="${y + RH - 1}" stroke="#bbb"/>`; });
+                 `<text x="${mid + (l2 < 0 ? 4 : -4)}" y="${y + 15}" font-size="10" text-anchor="${l2 < 0 ? "start" : "end"}" fill="var(--chart-text)">${l2 >= 0 ? "+" : ""}${l2.toFixed(2)}</text>`; }
+        svg += `<line x1="${mid}" y1="${y + 1}" x2="${mid}" y2="${y + RH - 1}" stroke="var(--chart-grid)"/>`; });
     } else {
       T.forEach((g, k) => { const f = r.regs[k + 1].f; if (!Number.isFinite(f) || f <= 0) return; const w = BW * f;
         svg += `<rect x="${x}" y="${y + 3}" width="${w}" height="${RH - 6}" fill="${regColor(g, k)}"/>`;
@@ -1420,10 +1507,10 @@ function renderSizeDist(rows) {
         x += w; });
     }
   });
-  if (sdRef) { const cw = BW / T.length; T.forEach((g, k) => svg += `<text x="${LX + LW + cw * k + cw / 2}" y="${top + RH * order.length + 14}" font-size="10.5" text-anchor="middle" fill="#555">${g.label}×</text>`); }
+  if (sdRef) { const cw = BW / T.length; T.forEach((g, k) => svg += `<text x="${LX + LW + cw * k + cw / 2}" y="${top + RH * order.length + 14}" font-size="10.5" text-anchor="middle" fill="var(--chart-tick)">${g.label}×</text>`); }
   else T.forEach((g, k) => {
     const lx = sdNarrow ? LX + 72 * (k % perRow) : legendX, ly = sdNarrow ? top + RH * order.length + 18 + 16 * Math.floor(k / perRow) : top + 12 + 14 * k;
-    svg += `<rect x="${lx}" y="${ly - 9}" width="12" height="11" fill="${regColor(g, k)}"/><text x="${lx + 16}" y="${ly}" font-size="11" fill="#333">${g.label}-mer</text>`; });
+    svg += `<rect x="${lx}" y="${ly - 9}" width="12" height="11" fill="${regColor(g, k)}"/><text x="${lx + 16}" y="${ly}" font-size="11" fill="var(--chart-text)">${g.label}-mer</text>`; });
   svg += `</svg>`;
   const opts = [`<option value="">shares of the polysome area</option>`].concat(groups.map(g => `<option value="${esc(g)}"${g === sdRef ? " selected" : ""}>log2 fold vs ${esc(g)} (within block)</option>`)).join("");
   // per-sample table: areas, shares, ratios to mono, heavy/light, ribosomes per mRNA, boundary uncertainty
@@ -1487,18 +1574,18 @@ function renderRegionContrasts(rows) {
     const fin = vals.filter(Number.isFinite); if (!fin.length) return;
     let ymax = Math.max(0.5, ...fin.map(Math.abs)) * 1.15, ymin = -ymax;
     const sy = v => mt + (1 - (v - ymin) / (ymax - ymin)) * (PH - mt - mb), cw = (PW - ml - mr) / K;
-    let g = `<svg viewBox="0 0 ${PW} ${PH}" style="width:100%;max-width:${PW}px;height:auto;border:1px solid #e3e8ed;border-radius:6px">` +
-      `<text x="${ml}" y="15" font-size="11.5" font-weight="600" fill="#333">${esc(c0.label)}</text>` +
-      `<text x="${PW - mr}" y="15" font-size="10" text-anchor="end" fill="#888">log2(A / B), ${esc(NORM[RC.norm])}</text>` +
-      `<line x1="${ml}" y1="${sy(0)}" x2="${PW - mr}" y2="${sy(0)}" stroke="#999"/>`;
-    for (const v of niceTicks(ymin, ymax, 4)) g += `<text x="${ml - 4}" y="${sy(v) + 3}" font-size="9.5" text-anchor="end" fill="#666">${v}</text><line x1="${ml - 2}" y1="${sy(v)}" x2="${ml}" y2="${sy(v)}" stroke="#999"/>`;
+    let g = `<svg viewBox="0 0 ${PW} ${PH}" style="width:100%;max-width:${PW}px;height:auto;border:1px solid var(--chart-frame);border-radius:6px">` +
+      `<text x="${ml}" y="15" font-size="11.5" font-weight="600" fill="var(--chart-text)">${esc(c0.label)}</text>` +
+      `<text x="${PW - mr}" y="15" font-size="10" text-anchor="end" fill="var(--chart-axis)">log2(A / B), ${esc(NORM[RC.norm])}</text>` +
+      `<line x1="${ml}" y1="${sy(0)}" x2="${PW - mr}" y2="${sy(0)}" stroke="var(--chart-line)"/>`;
+    for (const v of niceTicks(ymin, ymax, 4)) g += `<text x="${ml - 4}" y="${sy(v) + 3}" font-size="9.5" text-anchor="end" fill="var(--chart-tick)">${v}</text><line x1="${ml - 2}" y1="${sy(v)}" x2="${ml}" y2="${sy(v)}" stroke="var(--chart-line)"/>`;
     for (let k = 0; k < K; k++) { const c = RC.per[k][ci], x = ml + cw * k + cw / 2, lo = RC.lo[k][ci], hi = RC.hi[k][ci];
-      if (Number.isFinite(lo) && Number.isFinite(hi) && hi > lo) g += `<rect x="${x - 9}" y="${sy(hi)}" width="18" height="${Math.max(1, sy(lo) - sy(hi))}" fill="#bbb" opacity="0.35"><title>range over ${RC.variants} cut shifts of ±${CUT_SHIFT} mm: ${f(lo)} – ${f(hi)}</title></rect>`;
-      if (Number.isFinite(c.sd)) g += `<line x1="${x}" y1="${sy(c.mean - c.sd)}" x2="${x}" y2="${sy(c.mean + c.sd)}" stroke="#333"/>`;
-      if (Number.isFinite(c.mean)) g += `<line x1="${x - 7}" y1="${sy(c.mean)}" x2="${x + 7}" y2="${sy(c.mean)}" stroke="#333" stroke-width="2"/>`;
+      if (Number.isFinite(lo) && Number.isFinite(hi) && hi > lo) g += `<rect x="${x - 9}" y="${sy(hi)}" width="18" height="${Math.max(1, sy(lo) - sy(hi))}" fill="var(--chart-grid)" opacity="0.35"><title>range over ${RC.variants} cut shifts of ±${CUT_SHIFT} mm: ${f(lo)} – ${f(hi)}</title></rect>`;
+      if (Number.isFinite(c.sd)) g += `<line x1="${x}" y1="${sy(c.mean - c.sd)}" x2="${x}" y2="${sy(c.mean + c.sd)}" stroke="var(--chart-text)"/>`;
+      if (Number.isFinite(c.mean)) g += `<line x1="${x - 7}" y1="${sy(c.mean)}" x2="${x + 7}" y2="${sy(c.mean)}" stroke="var(--chart-text)" stroke-width="2"/>`;
       c.per.forEach(pb => g += `<circle cx="${x + (Math.random() - 0.5) * 0}" cy="${sy(pb.d)}" r="2.6" fill="${RC.regions[k].tail ? "#984ea3" : "#e6550d"}" opacity="0.85"><title>block ${esc(pb.block)}: ${pb.d.toFixed(3)}</title></circle>`);
-      g += `<text x="${x}" y="${PH - mb + 14}" font-size="10.5" text-anchor="middle" fill="#444">${RC.regions[k].label}×</text>`; }
-    g += `<text x="${(ml + PW - mr) / 2}" y="${PH - 4}" font-size="10" text-anchor="middle" fill="#888">per-block points · mean ± SD · grey = cut-shift range</text></svg>`;
+      g += `<text x="${x}" y="${PH - mb + 14}" font-size="10.5" text-anchor="middle" fill="var(--chart-tick)">${RC.regions[k].label}×</text>`; }
+    g += `<text x="${(ml + PW - mr) / 2}" y="${PH - 4}" font-size="10" text-anchor="middle" fill="var(--chart-axis)">per-block points · mean ± SD · grey = cut-shift range</text></svg>`;
     charts += g;
   });
   charts += `</div>`;
@@ -2328,21 +2415,67 @@ function loadChangelog() {
     .catch(() => { el.innerHTML = `<p>The changelog is read from <code>CHANGELOG.md</code> next to this file and cannot be loaded when the page is opened from disk. ` +
       `It is in the viewer online, at <a href="https://polysome.centaeva.com/" target="_blank" rel="noopener">polysome.centaeva.com</a> (Help › Changelog).</p>`; });
 }
-function showHelp(tab, scroll) {
-  if (tab === "changelog") loadChangelog();
-  document.querySelectorAll("#help .tabs button").forEach(x => x.classList.toggle("active", x.dataset.tab === tab));
-  document.querySelectorAll("#help section").forEach(s => s.hidden = s.dataset.tab !== tab);
-  try { localStorage.setItem("pav_help_tab", tab); } catch (e) {}
+function showHelp(tab, open = false) {
+  const dlg = document.getElementById("help");
+  const t = tab || (() => { try { return localStorage.getItem("pav_help_tab") || "start"; } catch { return "start"; } })();
+  if (t === "changelog") loadChangelog();
+  document.querySelectorAll("#help .tabs button").forEach(x => x.classList.toggle("active", x.dataset.tab === t));
+  document.querySelectorAll("#help section").forEach(s => s.hidden = s.dataset.tab !== t);
+  try { localStorage.setItem("pav_help_tab", t); } catch (e) {}
   if (typeof saveAccountPrefs === "function") saveAccountPrefs();
-  if (scroll) document.getElementById("help").scrollIntoView({ behavior: "smooth", block: "start" });
+  if (open && dlg && !dlg.open) dlg.showModal();
 }
 document.querySelectorAll("#help .tabs button").forEach(b => b.addEventListener("click", () => showHelp(b.dataset.tab, false)));
 document.addEventListener("click", e => {
-  const a = e.target.closest && e.target.closest("a.hl");
+  const a = e.target.closest && e.target.closest("a.hl, a.verchip, #helpbtn");
   if (!a) return;
-  e.preventDefault(); e.stopPropagation(); showHelp(a.dataset.help, true);
+  e.preventDefault(); e.stopPropagation(); showHelp(a.dataset.help || "start", true);
 }, true);
+document.getElementById("hclose")?.addEventListener("click", () => document.getElementById("help")?.close());
+document.getElementById("help")?.addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+document.addEventListener("keydown", e => {
+  const dlg = document.getElementById("help");
+  if (e.key === "?" && dlg && !dlg.open && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || "")) {
+    e.preventDefault();
+    showHelp(null, true);
+  }
+});
 try { const t = localStorage.getItem("pav_help_tab"); if (t && document.querySelector(`#help .tabs button[data-tab="${t}"]`)) showHelp(t, false); } catch (e) {}
+
+const PAV_THEME_KEY = "pav_theme";
+const PAV_DARK_MQ = typeof matchMedia === "function" ? matchMedia("(prefers-color-scheme: dark)") : null;
+const pavThemeNow = () => {
+  let t = null;
+  try { t = localStorage.getItem(PAV_THEME_KEY); } catch {}
+  if (t === "light" || t === "dark") return t;
+  return PAV_DARK_MQ && PAV_DARK_MQ.matches ? "dark" : "light";
+};
+function applyPavTheme() {
+  let stored = null;
+  try { stored = localStorage.getItem(PAV_THEME_KEY); } catch {}
+  if (stored === "light" || stored === "dark") document.documentElement.setAttribute("data-theme", stored);
+  else document.documentElement.removeAttribute("data-theme");
+  const dark = pavThemeNow() === "dark", b = document.getElementById("themebtn");
+  if (b) {
+    b.title = dark ? "Light mode" : "Dark mode";
+    b.setAttribute("aria-label", b.title);
+    b.setAttribute("aria-pressed", dark ? "true" : "false");
+  }
+  const m = document.getElementById("themeMeta");
+  if (m) m.setAttribute("content", dark ? "#11151b" : "#fafbfc");
+}
+function togglePavTheme() {
+  const next = pavThemeNow() === "dark" ? "light" : "dark";
+  try { localStorage.setItem(PAV_THEME_KEY, next); } catch {}
+  applyPavTheme();
+  if (window.CentaevaAccount?.setTheme) window.CentaevaAccount.setTheme(next);
+}
+document.getElementById("themebtn")?.addEventListener("click", togglePavTheme);
+if (PAV_DARK_MQ) PAV_DARK_MQ.addEventListener("change", () => {
+  let s = null; try { s = localStorage.getItem(PAV_THEME_KEY); } catch {}
+  if (!s) applyPavTheme();
+});
+applyPavTheme();
 
 // Saved gradient & processing presets (reusable parameters only — never samples, CSV files, or traces)
 const PRESETS_KEY = "pav_presets";
@@ -2556,7 +2689,14 @@ window.__pav = { addFileText, setBounds: (a,b,c,h,t0) => { bounds.m1=a; bounds.m
     app: "polysome",
     mount: "#cva-account",
     compact: true,
-    hasTheme: false,
+    hasTheme: true,
+    getTheme: () => {
+      try { const t = localStorage.getItem(PAV_THEME_KEY); return t === "light" || t === "dark" ? t : null; } catch { return null; }
+    },
+    applyTheme: t => {
+      try { if (t === "light" || t === "dark") localStorage.setItem(PAV_THEME_KEY, t); else localStorage.removeItem(PAV_THEME_KEY); } catch {}
+      applyPavTheme();
+    },
     getPrefs: () => ({
       presets: loadPresets(),
       help_tab: (() => { try { return localStorage.getItem("pav_help_tab") || null; } catch { return null; } })(),
