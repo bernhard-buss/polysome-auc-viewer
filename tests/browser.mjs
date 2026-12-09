@@ -116,6 +116,15 @@ try {
   assert.equal(await tbtn.getAttribute("aria-pressed"), "true");
   assert.equal(await tbtn.getAttribute("title"), "Switch to light");
 
+  const sumoFieldAtlas = page.locator('footer a[href*="atlas.centaeva.com/?f=sumo"]');
+  const sumoViewer = page.locator('footer a[href="https://sumo.centaeva.com"]');
+  assert.equal(await sumoFieldAtlas.count(), 1);
+  assert.equal(await sumoViewer.count(), 1);
+  assert.equal(await sumoFieldAtlas.getAttribute("target"), "_blank");
+  assert.equal(await sumoFieldAtlas.getAttribute("rel"), "noopener");
+  assert.equal(await sumoViewer.getAttribute("target"), "_blank");
+  assert.equal(await sumoViewer.getAttribute("rel"), "noopener");
+
   // Help dialog opens via #helpbtn, closes via Escape, restores focus
   await page.locator("#helpbtn").click();
   await page.locator("#help[open]").waitFor();

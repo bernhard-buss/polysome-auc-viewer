@@ -14,6 +14,8 @@ assert.equal(algoVer, "1.3", "ALGO_VERSION must stay 1.3 to preserve settingsHas
 assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
 assert.match(html, /<meta property="og:url" content="https:\/\/polysome\.centaeva\.com\/">/);
 assert.match(html, /<meta property="og:image" content="https:\/\/centaeva\.com\/og\/polysome\.jpg">/);
+assert.match(html, /href="https:\/\/atlas\.centaeva\.com\/\?f=sumo&amp;v=papers"[^>]*rel="noopener"/);
+assert.match(html, /href="https:\/\/sumo\.centaeva\.com"[^>]*rel="noopener"/);
 
 let mainScript = "";
 let scriptCount = 0;

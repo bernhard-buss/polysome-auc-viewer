@@ -130,6 +130,7 @@ try{var t=localStorage.getItem("pav_theme");if(t!=="light"&&t!=="dark")t=matchMe
   #results td:first-child { white-space: nowrap; }
   footer { margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); display: flex; gap: 16px; flex-wrap: wrap; }
   footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
   .panel { background:var(--panel); border:1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; }
   #drop { border: 2px dashed var(--drop-line); border-radius: 8px; padding: 18px; text-align: center; color: var(--muted);
           cursor: pointer; transition: background .15s; }
@@ -221,6 +222,7 @@ try{var t=localStorage.getItem("pav_theme");if(t!=="light"&&t!=="dark")t=matchMe
   .help .tip { background: var(--tip-bg); border-left: 3px solid var(--accent); padding: 6px 10px; margin: 8px 0; border-radius: 0 4px 4px 0; }
   .help .warn2 { background: var(--warn2-bg); border-left: 3px solid var(--poly); padding: 6px 10px; margin: 8px 0; border-radius: 0 4px 4px 0; }
   .help code { background: var(--code-bg); padding: 0 4px; border-radius: 3px; }
+  .help a { color: var(--accent); }
   .help h4 { font-size: 13px; margin: 12px 0 4px; }
   /* the chart: a vertical swipe scrolls the page, a sideways drag moves a boundary or zooms */
   #chart { touch-action: pan-y; }
@@ -568,13 +570,15 @@ try{var t=localStorage.getItem("pav_theme");if(t!=="light"&&t!=="dark")t=matchMe
       <tr><td>Tidy CSV</td><td>long format (sample × metric, with block/group/scan time/exclusion and the sensitivity range) — the input for statistics in R</td></tr>
       <tr><td>Excel</td><td><b>Summary</b> (all results, settings, combined chart in the viewer's colours), one tab per sample with its data and a native chart (positions as displayed, i.e. aligned; y-axes capped when the y-fit is on), <b>Regions</b> (the partition per sample with a stacked bar chart of the shares), <b>Sensitivity</b> and <b>Contrasts</b> sheets (the latter with the per-region contrasts)</td></tr>
       <tr><td>Chart SVG / PNG</td><td>publication-ready vector SVG or 2× PNG snapshot of the current gradient chart (with active zoom, landmarks, legend and resolved light/dark colours; hover guides removed)</td></tr></table>
+    <h3>Related Centaeva tools</h3>
+    <p>On <code>polysome.centaeva.com</code>, the tools button at the top left opens the menu of Centaeva tools with their icons; elsewhere the Centaeva mark opens <a href="https://centaeva.com" target="_blank" rel="noopener">centaeva.com</a> in a new tab. For ribosome SUMOylation sites on cryo-EM structures from the same Pichler group project, open the <a href="https://sumo.centaeva.com" target="_blank" rel="noopener">Ribosome SUMO Viewer</a>; the underlying SUMO literature is mapped in the <a href="https://atlas.centaeva.com/?f=sumo&amp;v=papers" target="_blank" rel="noopener">SUMO and protein modification</a> field of the <a href="https://atlas.centaeva.com" target="_blank" rel="noopener">Mechano-Genomics Atlas</a>.</p>
   </section>
     </div>
   </div>
 </dialog>
 
 <div id="pav-live" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
-<footer><span>Polysome AUC Viewer <span id="ver2"></span></span><span>MIT License · © 2026 ETH Zurich</span></footer>
+<footer><span>Polysome AUC Viewer <span id="ver2"></span></span><span><a href="https://atlas.centaeva.com/?f=sumo&amp;v=papers" target="_blank" rel="noopener">SUMO literature (Atlas) ↗</a> · <a href="https://sumo.centaeva.com" target="_blank" rel="noopener">Ribosome SUMO Viewer ↗</a></span><span>MIT License · © 2026 ETH Zurich</span></footer>
 
 <script>
 "use strict";
@@ -583,7 +587,7 @@ const COLORS = ["#e41a1c","#377eb8","#4daf4a","#984ea3","#ff7f00","#a65628",
                 "#008080","#b30059","#807dba","#e6ab02","#1b9e77","#66a61e"];
 // Bump ALGO_VERSION for changes that affect computed numbers (landmarks, baselines,
 // boundaries, integration, QC thresholds); VERSION tracks user-facing releases too.
-const VERSION = "1.3.3";
+const VERSION = "1.3.4";
 const ALGO_VERSION = "1.3";
 document.getElementById("ver").textContent = "v" + VERSION; document.getElementById("ver2").textContent = "v" + VERSION;
 let traces = [];           // {name, x[], y[], yc[], spikes[], visible, color, file, off}
