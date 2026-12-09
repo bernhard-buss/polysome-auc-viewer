@@ -51,6 +51,7 @@ vm.runInContext([
   extractFn("mdToHtml"),
   extractFn("parseXY"),
   extractFn("aucRegion"),
+  extractFn("madeUpProfile"),
 ].join("\n"), ctx);
 
 assert.equal(ctx.esc(`a&<b>"c"'d'`), "a&amp;&lt;b&gt;&quot;c&quot;&#39;d&#39;");
@@ -69,4 +70,10 @@ assert.equal(parsed.traces[0].x.length, 21);
 const area = ctx.aucRegion(parsed.traces[0], 1, 4, () => 0);
 assert.ok(Math.abs(area - 7.5) < 1e-9, `expected 7.5, got ${area}`);
 
-console.log(`page OK: ${scriptCount} scripts compiled, esc/markdown/parseXY/aucRegion verified`);
+const ex1 = ctx.parseXY(ctx.madeUpProfile(0, 1), "Control_example.txt");
+const ex2 = ctx.parseXY(ctx.madeUpProfile(0.85, 2), "Stress_example.txt");
+assert.equal(ex1.traces[0].name, "Control_example");
+assert.equal(ex2.traces[0].name, "Stress_example");
+assert.ok(ex1.traces[0].x.length > 1000 && ex2.traces[0].x.length > 1000);
+
+console.log(`page OK: ${scriptCount} scripts compiled, esc/markdown/parseXY/aucRegion/madeUpProfile verified`);

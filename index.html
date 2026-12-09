@@ -254,6 +254,12 @@ try{var t=localStorage.getItem("pav_theme");if(t!=="light"&&t!=="dark")t=matchMe
     dialog#help { width: 100%; height: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; border-radius: 0; }
     .hkeys { display: none; }
   }
+  @media print {
+    :root { --bg: #fff; --panel: #fff; --ink: #111; --muted: #555; --line: #ccc; --chart-axis: #444; --chart-tick: #444; --chart-text: #111; --chart-line: #333; --chart-legend-bg: #fff; --chart-legend-line: #ccc; }
+    body { padding: 0; background: #fff; color: #111; }
+    #cva-account, #drop, .tbar, .hl, #help, #lockbtn, #lockinfo, .acts, footer, .ib { display: none !important; }
+    .panel { break-inside: avoid; border-color: #ccc; background: #fff; box-shadow: none; }
+  }
 </style>
 </head>
 <body>
@@ -280,7 +286,7 @@ try{var t=localStorage.getItem("pav_theme");if(t!=="light"&&t!=="dark")t=matchMe
       <span class="sep"></span><button id="clearall">Clear all</button></div>
   </div>
   <div id="drop" tabindex="0" role="button" aria-label="Choose or drop BioComp Triax instrument export files">
-    <b>Drop files here</b> or <button type="button" id="pickbtn">Choose files</button> (multiple allowed) — one instrument export per sample; add an empty-gradient run as blank if you have one
+    <b>Drop files here</b>, <button type="button" id="pickbtn">Choose files</button>, or <button type="button" id="exbtn" title="Load two synthetic gradient traces (control and stress) to explore the viewer without files">Load example profiles</button> — one instrument export per sample; add an empty-gradient run as blank if you have one
     <input id="finput" type="file" multiple accept=".csv,.txt">
   </div>
   <div id="sessline" class="sessline"></div>
@@ -353,7 +359,7 @@ try{var t=localStorage.getItem("pav_theme");if(t!=="light"&&t!=="dark")t=matchMe
 <div class="panel needsdata">
   <div class="ptitle"><span class="pnum">3</span><h2>Results</h2>
     <div class="tbar"><span class="lab">Download</span>
-      <button id="dl">CSV</button><button id="dltidy" title="Long format (sample × metric) with block, group, scan time, exclusion and the sensitivity range — the input for statistics">Tidy CSV</button><button id="dlx">Excel</button>
+      <button id="dl">CSV</button><button id="dltidy" title="Long format (sample × metric) with block, group, scan time, exclusion and the sensitivity range — the input for statistics">Tidy CSV</button><button id="dlx">Excel</button><button id="dlsvg" title="Download the gradient chart as vector SVG">Chart SVG</button><button id="dlpng" title="Download the gradient chart as 2× PNG">Chart PNG</button>
       <a class="hl" href="#help" data-help="files" title="Help: files &amp; export">ⓘ</a>
       <span class="sep"></span><button id="lockbtn">Lock settings</button><span id="lockinfo" class="note"></span></div>
   </div>
@@ -534,6 +540,7 @@ try{var t=localStorage.getItem("pav_theme");if(t!=="light"&&t!=="dark")t=matchMe
       <li>The duplicated readings around 0 mm are an instrument quirk (position reset at meniscus detection); the first-peak onset rule skips them.</li>
       <li>Plain two-column position/OD files (<code>.txt</code>/<code>.csv</code>) are accepted too.</li>
       <li>Scan date and time are read from the file header and shown next to each sample.</li>
+      <li>No instrument files handy? Use <b>Load example profiles</b> in step 1 to load two synthetic gradients (Control and Stress) locally in your browser.</li>
     </ul>
     <h3>Display</h3>
     <p>“Fit y-axis” only zooms the display to the mono/poly regions; it never changes numbers. Hover the chart for the position and every sample's OD; drag on the background to zoom into an x-range, double-click to reset. Excluded samples stay on the chart, dimmed and dashed.</p>
@@ -545,7 +552,8 @@ try{var t=localStorage.getItem("pav_theme");if(t!=="light"&&t!=="dark")t=matchMe
     <table><tr><th>export</th><th>contents</th></tr>
       <tr><td>Results CSV</td><td>one row per sample: all columns of both tables, QC, boundaries, baseline, alignment reference, blank, metadata, settings hash</td></tr>
       <tr><td>Tidy CSV</td><td>long format (sample × metric, with block/group/scan time/exclusion and the sensitivity range) — the input for statistics in R</td></tr>
-      <tr><td>Excel</td><td><b>Summary</b> (all results, settings, combined chart in the viewer's colours), one tab per sample with its data and a native chart (positions as displayed, i.e. aligned; y-axes capped when the y-fit is on), <b>Regions</b> (the partition per sample with a stacked bar chart of the shares), <b>Sensitivity</b> and <b>Contrasts</b> sheets (the latter with the per-region contrasts)</td></tr></table>
+      <tr><td>Excel</td><td><b>Summary</b> (all results, settings, combined chart in the viewer's colours), one tab per sample with its data and a native chart (positions as displayed, i.e. aligned; y-axes capped when the y-fit is on), <b>Regions</b> (the partition per sample with a stacked bar chart of the shares), <b>Sensitivity</b> and <b>Contrasts</b> sheets (the latter with the per-region contrasts)</td></tr>
+      <tr><td>Chart SVG / PNG</td><td>publication-ready vector SVG or 2× PNG snapshot of the current gradient chart (with active zoom, landmarks, legend and resolved light/dark colours; hover guides removed)</td></tr></table>
   </section>
     </div>
   </div>
@@ -2050,9 +2058,69 @@ document.getElementById("clearall").addEventListener("click", () => {
   renderTraceList(); render();
 });
 
-const drop = document.getElementById("drop"), finput = document.getElementById("finput"), pickbtn = document.getElementById("pickbtn");
+const drop = document.getElementById("drop"), finput = document.getElementById("finput"), pickbtn = document.getElementById("pickbtn"), exbtn = document.getElementById("exbtn");
+function madeUpProfile(stress, seed) {
+  let s = seed * 9973 + 1;
+  const noise = () => ((s = (s * 16807) % 2147483647) / 2147483647 - 0.5) * 0.003;
+  const g = (x, mu, amp, sd) => amp * Math.exp(-0.5 * ((x - mu) / sd) ** 2);
+  const poly = [[39.4, 0.13], [44.8, 0.11], [49.3, 0.095], [53.1, 0.08], [56.4, 0.066], [59.3, 0.054], [61.9, 0.044]];
+  const rows = [];
+  for (let x = 2; x <= 78; x += 0.05) {
+    let y = 0.02 + 0.05 / (1 + Math.exp(-(x - 42) / 7)) + g(x, 8, 0.42, 1.6) + g(x, 22.8, 0.055, 0.7) + g(x, 27, 0.095, 0.7) + g(x, 32, 0.24 + 0.16 * stress, 0.85);
+    for (const [mu, amp] of poly) y += g(x, mu, amp * (1 - 0.55 * stress), 1.0);
+    rows.push(`${x.toFixed(2)}\t${(y + noise()).toFixed(5)}`);
+  }
+  return rows.join("\n");
+}
+function resolvedChartSvg() {
+  const svg = document.getElementById("chart");
+  if (!svg) return null;
+  const cs = getComputedStyle(document.documentElement);
+  const bg = cs.getPropertyValue("--panel").trim() || "#ffffff";
+  const clone = svg.cloneNode(true);
+  clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  clone.querySelector("#hover")?.remove();
+  for (const r of clone.querySelectorAll("rect.bl")) r.remove();
+  const vb = (svg.getAttribute("viewBox") || `0 0 ${W} ${H}`).split(/\s+/).map(Number);
+  const bgRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+  bgRect.setAttribute("x", String(vb[0] || 0)); bgRect.setAttribute("y", String(vb[1] || 0));
+  bgRect.setAttribute("width", String(vb[2] || W)); bgRect.setAttribute("height", String(vb[3] || H));
+  bgRect.setAttribute("fill", bg);
+  clone.insertBefore(bgRect, clone.firstChild);
+  clone.style.fontFamily = cs.fontFamily || "system-ui, -apple-system, sans-serif";
+  let xml = new XMLSerializer().serializeToString(clone);
+  xml = xml.replace(/var\((--[^)]+)\)/g, (_, name) => cs.getPropertyValue(name).trim() || "#666");
+  return { xml, w: vb[2] || W, h: vb[3] || H };
+}
+document.getElementById("dlsvg").addEventListener("click", () => {
+  const c = resolvedChartSvg(); if (!c) return;
+  const a = document.createElement("a"), u = URL.createObjectURL(new Blob([c.xml], { type: "image/svg+xml;charset=utf-8" }));
+  a.href = u; a.download = "polysome_chart.svg"; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 2000);
+});
+document.getElementById("dlpng").addEventListener("click", () => {
+  const c = resolvedChartSvg(); if (!c) return;
+  const img = new Image(), svgUrl = URL.createObjectURL(new Blob([c.xml], { type: "image/svg+xml;charset=utf-8" }));
+  img.onload = () => {
+    const cv = document.createElement("canvas"); cv.width = c.w * 2; cv.height = c.h * 2;
+    const ctx = cv.getContext("2d"); ctx.scale(2, 2); ctx.drawImage(img, 0, 0);
+    URL.revokeObjectURL(svgUrl);
+    cv.toBlob(b => {
+      if (!b) return;
+      const a = document.createElement("a"), u = URL.createObjectURL(b);
+      a.href = u; a.download = "polysome_chart.png"; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 2000);
+    }, "image/png");
+  };
+  img.src = svgUrl;
+});
 drop.addEventListener("click", () => finput.click());
 if (pickbtn) pickbtn.addEventListener("click", e => { e.stopPropagation(); finput.click(); });
+if (exbtn) exbtn.addEventListener("click", e => {
+  e.stopPropagation();
+  addFileText(madeUpProfile(0, 1), "Control_example.txt");
+  addFileText(madeUpProfile(0.85, 2), "Stress_example.txt");
+});
 drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); finput.click(); } });
 finput.addEventListener("change", () => loadFiles(finput.files));
 drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("hover"); });
