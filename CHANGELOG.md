@@ -1,9 +1,13 @@
 # Changelog
 
-The version shown under the title (and written into every export as `tool_version` and
-into the settings hash) is bumped **only for changes that affect computed numbers** —
-landmark detection, alignment, boundary rules, baselines, integration, metrics, QC
-thresholds. Documentation, layout and export-format changes do not bump it.
+Minor/major versions (`1.x`, stamped into `settingsHash`) are bumped **only for changes that affect computed numbers** — landmark detection, alignment, boundary rules, baselines, integration, metrics, QC thresholds. Patch versions (`1.3.x`) record user-facing UI, export, accessibility, and security updates with identical `1.3` calculations and settings hash.
+
+## 1.3.1 — 2026-12-09
+UI, export, accessibility, and security updates (computed values and `1.3` settings hash unchanged):
+- **Load example profiles**: one-click sample dataset (synthetic control vs. stress polysome profiles) directly in the drop zone for exploring the tool before loading instrument files.
+- **Figure export & printing**: download the chart as **SVG** or **2× PNG**, plus `@media print` styling for clean full-page printing.
+- **Accessibility & interaction**: keyboard-accessible drop zone and help dialog (`?` shortcut), distinct dash styles for overlaid traces (CVD support), smooth in-place boundary dragging, and `viewport-fit=cover` mobile support.
+- **Security & Centaeva sync**: hash-based CSP headers on Cloudflare, full HTML/Markdown escaping, share-link decompression size cap, light/dark mode parity, and synced presets/panel preferences via Centaeva (`v1.3.1`).
 
 ## 1.3 — 2026-09-22
 Polysome size distribution. The polysome window is cut into one partition of n-mer

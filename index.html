@@ -566,9 +566,10 @@ try{var t=localStorage.getItem("pav_theme");if(t!=="light"&&t!=="dark")t=matchMe
 /* ---------------- parsing ---------------- */
 const COLORS = ["#e41a1c","#377eb8","#4daf4a","#984ea3","#ff7f00","#a65628",
                 "#008080","#b30059","#807dba","#e6ab02","#1b9e77","#66a61e"];
-// Bump for every change that affects computed numbers (landmarks, baselines, boundaries,
-// integration, QC thresholds); documentation/layout-only changes do not bump it. See CHANGELOG.md.
-const VERSION = "1.3";
+// Bump ALGO_VERSION for changes that affect computed numbers (landmarks, baselines,
+// boundaries, integration, QC thresholds); VERSION tracks user-facing releases too.
+const VERSION = "1.3.1";
+const ALGO_VERSION = "1.3";
 document.getElementById("ver").textContent = "v" + VERSION; document.getElementById("ver2").textContent = "v" + VERSION;
 let traces = [];           // {name, x[], y[], yc[], spikes[], visible, color, file, off}
 let bounds = { t0: null, m1: null, m2: null, p3: null, h: null };
@@ -1615,7 +1616,7 @@ function renderRegionContrasts(rows) {
       if (Number.isFinite(lo) && Number.isFinite(hi) && hi > lo) g += `<rect x="${x - 9}" y="${sy(hi)}" width="18" height="${Math.max(1, sy(lo) - sy(hi))}" fill="var(--chart-grid)" opacity="0.35"><title>range over ${RC.variants} cut shifts of ±${CUT_SHIFT} mm: ${f(lo)} – ${f(hi)}</title></rect>`;
       if (Number.isFinite(c.sd)) g += `<line x1="${x}" y1="${sy(c.mean - c.sd)}" x2="${x}" y2="${sy(c.mean + c.sd)}" stroke="var(--chart-text)"/>`;
       if (Number.isFinite(c.mean)) g += `<line x1="${x - 7}" y1="${sy(c.mean)}" x2="${x + 7}" y2="${sy(c.mean)}" stroke="var(--chart-text)" stroke-width="2"/>`;
-      c.per.forEach(pb => g += `<circle cx="${x + (Math.random() - 0.5) * 0}" cy="${sy(pb.d)}" r="2.6" fill="${RC.regions[k].tail ? "#984ea3" : "#e6550d"}" opacity="0.85"><title>block ${esc(pb.block)}: ${pb.d.toFixed(3)}</title></circle>`);
+      c.per.forEach(pb => g += `<circle cx="${x}" cy="${sy(pb.d)}" r="2.6" fill="${RC.regions[k].tail ? "#984ea3" : "#e6550d"}" opacity="0.85"><title>block ${esc(pb.block)}: ${pb.d.toFixed(3)}</title></circle>`);
       g += `<text x="${x}" y="${PH - mb + 14}" font-size="10.5" text-anchor="middle" fill="var(--chart-tick)">${RC.regions[k].label}×</text>`; }
     g += `<text x="${(ml + PW - mr) / 2}" y="${PH - 4}" font-size="10" text-anchor="middle" fill="var(--chart-axis)">per-block points · mean ± SD · grey = cut-shift range</text></svg>`;
     charts += g;
@@ -1813,12 +1814,15 @@ function scheduleAutosave() {
   autosaveTimer = setTimeout(() => { try { localStorage.setItem("pav_session", JSON.stringify(sessionObj())); } catch (e) {} }, 400);
 }
 document.getElementById("sesssave").addEventListener("click", () => {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(sessionObj(), null, 2)], { type: "application/json" }));
+  const a = document.createElement("a"), u = URL.createObjectURL(new Blob([JSON.stringify(sessionObj(), null, 2)], { type: "application/json" }));
+  a.href = u;
   a.download = "polysome_session.json"; a.click();
+  setTimeout(() => URL.revokeObjectURL(u), 2000);
 });
 document.getElementById("sessload").addEventListener("click", () => document.getElementById("sessin").click());
 // share: session config in the URL fragment (never sent to the server), deflate + base64url
+const MAX_SESSION_CHARS = 256 * 1024;
+const MAX_SESSION_BYTES = 2 * 1024 * 1024;
 const b64u = u8 => btoa(String.fromCharCode(...u8)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
 async function encodeSession(obj) {
@@ -1830,12 +1834,26 @@ async function encodeSession(obj) {
   return "j." + b64u(bytes);
 }
 async function decodeSession(s) {
+  if (typeof s !== "string" || s.length > MAX_SESSION_CHARS) throw new Error("Session link exceeds size limit.");
   const kind = s.slice(0, 2), body = s.slice(2);
   if (kind === "z.") {
-    const buf = await new Response(new Blob([unb64u(body)]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer();
+    const reader = new Blob([unb64u(body)]).stream().pipeThrough(new DecompressionStream("deflate-raw")).getReader(), chunks = [];
+    let total = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_SESSION_BYTES) { await reader.cancel().catch(() => {}); throw new Error("Session exceeds size limit."); }
+      chunks.push(value);
+    }
+    const buf = new Uint8Array(total);
+    let off = 0;
+    for (const c of chunks) { buf.set(c, off); off += c.byteLength; }
     return JSON.parse(new TextDecoder().decode(buf));
   }
-  return JSON.parse(new TextDecoder().decode(unb64u(body)));
+  const raw = unb64u(body);
+  if (raw.byteLength > MAX_SESSION_BYTES) throw new Error("Session exceeds size limit.");
+  return JSON.parse(new TextDecoder().decode(raw));
 }
 async function shareUrl() {
   const enc = await encodeSession(sessionObj());
@@ -1855,7 +1873,7 @@ document.getElementById("sessin").addEventListener("change", e => {
 
 function settingsObj() {
   const bl = traces.find(t => t.blank);
-  return { version: VERSION, profile: { name: profileName, ...PROF }, t0: bounds.t0, m1: bounds.m1, m2: bounds.m2, p3: bounds.p3, h: bounds.h, ref80: REF80, baseline: document.getElementById("bmode").value,
+  return { version: ALGO_VERSION, profile: { name: profileName, ...PROF }, t0: bounds.t0, m1: bounds.m1, m2: bounds.m2, p3: bounds.p3, h: bounds.h, ref80: REF80, baseline: document.getElementById("bmode").value,
     alignMode: document.getElementById("alignmode").value,
     anchors: document.getElementById("anchors").value, align: document.getElementById("alignx").checked, despike: despikeOn(),
     blank: bl ? bl.name : "", contrasts: document.getElementById("contrasts_in").value, regionNorm: regNorm(),
@@ -2000,10 +2018,11 @@ document.getElementById("dl").addEventListener("click", () => {
     JSON.stringify(mode === "anchors" ? parseAnchors().join(" ") : ""), despikeOn() ? "on" : "off",
     JSON.stringify(blank ? blank.name : ""), JSON.stringify(r.meta.block || ""), JSON.stringify(r.meta.group || ""),
     Number.isFinite(r.meta.a260) ? r.meta.a260 : "", JSON.stringify(r.scan || ""), settingsHash(), VERSION].join(",")).join("\n");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([head + body], { type: "text/csv" }));
+  const a = document.createElement("a"), u = URL.createObjectURL(new Blob([head + body], { type: "text/csv" }));
+  a.href = u;
   a.download = "polysome_auc_results.csv";
   a.click();
+  setTimeout(() => URL.revokeObjectURL(u), 2000);
 });
 
 ["m1","m2","p3"].forEach(k => document.getElementById(k).addEventListener("change", e => {
@@ -2036,9 +2055,10 @@ document.getElementById("contrasts_in").addEventListener("change", render);
 document.getElementById("regnorm").addEventListener("change", render);
 document.getElementById("lockbtn").addEventListener("click", () => { locked = !locked; renderLock(); });
 document.getElementById("dltidy").addEventListener("click", () => {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([tidyCsv()], { type: "text/csv" }));
+  const a = document.createElement("a"), u = URL.createObjectURL(new Blob([tidyCsv()], { type: "text/csv" }));
+  a.href = u;
   a.download = "polysome_tidy.csv"; a.click();
+  setTimeout(() => URL.revokeObjectURL(u), 2000);
 });
 document.getElementById("cropy").addEventListener("change", render);
 document.getElementById("alignx").addEventListener("change", render);
@@ -2475,10 +2495,11 @@ function buildXlsx() {
 
 document.getElementById("dlx").addEventListener("click", () => {
   const u8 = buildXlsx();
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([u8], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+  const a = document.createElement("a"), u = URL.createObjectURL(new Blob([u8], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+  a.href = u;
   a.download = "polysome_traces.xlsx";
   a.click();
+  setTimeout(() => URL.revokeObjectURL(u), 2000);
 });
 
 // help tabs + contextual ⓘ links
@@ -2534,7 +2555,8 @@ document.addEventListener("keydown", e => {
     showHelp(null, true);
   }
 });
-try { const t = localStorage.getItem("pav_help_tab"); if (t && document.querySelector(`#help .tabs button[data-tab="${t}"]`)) showHelp(t, false); } catch (e) {}
+const findHelpBtn = t => [...document.querySelectorAll("#help .tabs button[data-tab]")].find(b => b.dataset.tab === t);
+try { const t = localStorage.getItem("pav_help_tab"); if (t && findHelpBtn(t)) showHelp(t, false); } catch (e) {}
 
 const PAV_THEME_KEY = "pav_theme";
 const PAV_DARK_MQ = typeof matchMedia === "function" ? matchMedia("(prefers-color-scheme: dark)") : null;
@@ -2808,7 +2830,7 @@ window.__pav = { addFileText, setBounds: (a,b,c,h,t0) => { bounds.m1=a; bounds.m
       pavSyncLock = true;
       try {
         if (Array.isArray(p.presets)) localStorage.setItem(PRESETS_KEY, JSON.stringify(cleanPresets(p.presets)));
-        if (p.help_tab && document.querySelector(`#help .tabs button[data-tab="${p.help_tab}"]`)) showHelp(p.help_tab, false);
+        if (p.help_tab && findHelpBtn(p.help_tab)) showHelp(p.help_tab, false);
         if (typeof p.ext_open === "boolean") {
           extOpen = p.ext_open;
           localStorage.setItem("pav_ext_open", p.ext_open ? "1" : "0");
@@ -2819,7 +2841,7 @@ window.__pav = { addFileText, setBounds: (a,b,c,h,t0) => { bounds.m1=a; bounds.m
             if (typeof v !== "boolean") continue;
             clState[k] = v;
             localStorage.setItem("pav_cl_" + k, v ? "1" : "0");
-            const el = document.querySelector(`details[data-cl="${k}"]`);
+            const el = [...document.querySelectorAll("details[data-cl]")].find(d => d.dataset.cl === k);
             if (el) el.open = v;
           }
         }

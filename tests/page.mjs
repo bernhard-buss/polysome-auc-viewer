@@ -4,6 +4,11 @@ import assert from "node:assert/strict";
 import vm from "node:vm";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const ver = html.match(/const VERSION = "([^"]+)";/)?.[1];
+const algoVer = html.match(/const ALGO_VERSION = "([^"]+)";/)?.[1];
+const topCl = readFileSync(new URL("../CHANGELOG.md", import.meta.url), "utf8").match(/^## ([^\s—]+)/m)?.[1];
+assert.ok(ver && ver === topCl, `VERSION (${ver}) must match top CHANGELOG entry (${topCl})`);
+assert.equal(algoVer, "1.3", "ALGO_VERSION must stay 1.3 to preserve settingsHash()");
 
 // 1. Metadata & script compilation
 assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
@@ -23,10 +28,12 @@ for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
   if (m[2].includes("function aucRegion")) mainScript = m[2];
 }
 assert.ok(scriptCount >= 2 && mainScript, "expected head and main scripts");
+assert.match(mainScript, /function settingsObj\(\)\s*\{\s*[\s\S]*?\bversion:\s*ALGO_VERSION\b/);
+assert.doesNotMatch(mainScript, /Math\.random\(\)\s*-\s*0\.5/);
 
-// 2. Extract and exercise pure escaping, markdown link guard, XY parser, and trapezoidal AUC
+// 2. Extract and exercise pure escaping, markdown link guard, XY parser, session decompression limit, and trapezoidal AUC
 function extractFn(name) {
-  const start = mainScript.search(new RegExp(`function ${name}\\s*\\(`));
+  const start = mainScript.search(new RegExp(`(?:async\\s+)?function ${name}\\s*\\(`));
   assert.ok(start >= 0, `missing function ${name}`);
   let depth = 0, i = mainScript.indexOf("{", start);
   for (; i < mainScript.length; i++) {
@@ -36,6 +43,16 @@ function extractFn(name) {
   assert.fail(`unterminated function ${name}`);
 }
 const ctx = vm.createContext({
+  MAX_SESSION_CHARS: 256 * 1024,
+  MAX_SESSION_BYTES: 2 * 1024 * 1024,
+  Blob,
+  Response,
+  TextEncoder,
+  TextDecoder,
+  CompressionStream,
+  DecompressionStream,
+  btoa: s => Buffer.from(s, "binary").toString("base64"),
+  atob: s => Buffer.from(s, "base64").toString("binary"),
   bounds: { m1: 1, m2: 2, p3: 4 },
   px_: (t, i) => t.x[i],
   Y_: t => t.y,
@@ -47,11 +64,15 @@ const ctx = vm.createContext({
   },
 });
 vm.runInContext([
+  `const b64u = ${mainScript.match(/const b64u = [^\n]+/)[0].replace(/^const b64u = /, "")}`,
+  `const unb64u = ${mainScript.match(/const unb64u = [^\n]+/)[0].replace(/^const unb64u = /, "")}`,
   extractFn("esc"),
   extractFn("mdToHtml"),
   extractFn("parseXY"),
   extractFn("aucRegion"),
   extractFn("madeUpProfile"),
+  extractFn("encodeSession"),
+  extractFn("decodeSession"),
 ].join("\n"), ctx);
 
 assert.equal(ctx.esc(`a&<b>"c"'d'`), "a&amp;&lt;b&gt;&quot;c&quot;&#39;d&#39;");
@@ -76,4 +97,9 @@ assert.equal(ex1.traces[0].name, "Control_example");
 assert.equal(ex2.traces[0].name, "Stress_example");
 assert.ok(ex1.traces[0].x.length > 1000 && ex2.traces[0].x.length > 1000);
 
-console.log(`page OK: ${scriptCount} scripts compiled, esc/markdown/parseXY/aucRegion/madeUpProfile verified`);
+const encoded = await ctx.encodeSession({ version: "1.3.1", ok: true });
+assert.deepEqual(JSON.parse(JSON.stringify(await ctx.decodeSession(encoded))), { version: "1.3.1", ok: true });
+const huge = await ctx.encodeSession({ pad: "A".repeat(2.2 * 1024 * 1024) });
+await assert.rejects(() => ctx.decodeSession(huge), /exceeds size limit/);
+
+console.log(`page OK: v${ver}, ${scriptCount} scripts compiled, esc/markdown/parseXY/aucRegion/decodeSession/madeUpProfile verified`);
