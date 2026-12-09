@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Polysome AUC Viewer</title>
+  <rect width="64" height="64" rx="14" fill="#00588b"/>
+  <path d="M10 47h44" stroke="#7ec8f2" stroke-opacity=".55" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M12 47 C15 47 16 37 18 37 C20 37 21 44 23 44 C25 44 26 17 29 17 C32 17 33 44 35 44 L35 47 Z" fill="#7ec8f2" fill-opacity=".42"/>
+  <path d="M35 47 L35 44 C37 44 38 29 40.5 29 C43 29 43.5 39 45.5 39 C47.5 39 48.5 34 50 34 C51.5 34 52.5 47 54 47 Z" fill="#f0783c" fill-opacity=".85"/>
+  <path d="M12 47 C15 47 16 37 18 37 C20 37 21 44 23 44 C25 44 26 17 29 17 C32 17 33 44 35 44 C37 44 38 29 40.5 29 C43 29 43.5 39 45.5 39 C47.5 39 48.5 34 50 34 C51.5 34 52.5 47 54 47" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

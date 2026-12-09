@@ -2,6 +2,10 @@
 
 Minor/major versions (`1.x`, stamped into `settingsHash`) are bumped **only for changes that affect computed numbers** — landmark detection, alignment, boundary rules, baselines, integration, metrics, QC thresholds. Patch versions (`1.3.x`) record user-facing UI, export, accessibility, and security updates with identical `1.3` calculations and settings hash.
 
+## 1.3.3 — 2026-12-09
+UI update (`1.3` calculations and settings hash unchanged):
+- **Top-left Centaeva tools menu & app icon**: added an SVG favicon (`icons/icon.svg`) and moved the Centaeva tools menu launcher on `polysome.centaeva.com` to the top-left position with icons for each tool.
+
 ## 1.3.2 — 2026-12-09
 Accessibility and browser verification updates (`1.3` calculations and settings hash unchanged):
 - **Form labels & table controls**: explicit `<label for>` bindings and accessible names across boundary, processing, gradient profile, and dynamic sample-table inputs.
