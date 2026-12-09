@@ -22,6 +22,12 @@ jobs:
           node-version: 24
       - name: Page and calculation checks
         run: node tests/page.mjs
+      - name: Install Playwright (browser test runner)
+        run: mkdir -p /tmp/pw && npm install --prefix /tmp/pw --no-save playwright-core@1.65.2
+      - name: Browser and CSP checks
+        env:
+          NODE_PATH: /tmp/pw/node_modules
+        run: node tests/browser.mjs
 
   cloudflare:
     # The same site files to Cloudflare, at https://polysome.centaeva.com (wrangler.jsonc).
