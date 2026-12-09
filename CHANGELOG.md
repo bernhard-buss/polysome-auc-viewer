@@ -2,6 +2,12 @@
 
 Minor/major versions (`1.x`, stamped into `settingsHash`) are bumped **only for changes that affect computed numbers** — landmark detection, alignment, boundary rules, baselines, integration, metrics, QC thresholds. Patch versions (`1.3.x`) record user-facing UI, export, accessibility, and security updates with identical `1.3` calculations and settings hash.
 
+## 1.3.2 — 2026-12-09
+Accessibility and browser verification updates (`1.3` calculations and settings hash unchanged):
+- **Form labels & table controls**: explicit `<label for>` bindings and accessible names across boundary, processing, gradient profile, and dynamic sample-table inputs.
+- **Keyboard & live updates**: keyboard-sortable Results column headers (`Enter` / `Space` with `aria-sort`), stable `aria-label="Dark mode"` with `aria-pressed` on the theme switch, and polite live announcements when loading examples, copying share links, or saving/loading gradient presets.
+- **Dialogs & touch targets**: scroll containment (`overscroll-behavior: contain`), focus return when closing Help or Gradient Presets, `prefers-reduced-motion` transition disabling, and 44×44 px coarse-pointer touch targets.
+
 ## 1.3.1 — 2026-12-09
 UI, export, accessibility, and security updates (computed values and `1.3` settings hash unchanged):
 - **Load example profiles**: one-click sample dataset (synthetic control vs. stress polysome profiles) directly in the drop zone for exploring the tool before loading instrument files.

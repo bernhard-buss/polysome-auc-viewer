@@ -254,6 +254,19 @@ try{var t=localStorage.getItem("pav_theme");if(t!=="light"&&t!=="dark")t=matchMe
     dialog#help { width: 100%; height: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; border-radius: 0; }
     .hkeys { display: none; }
   }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+  dialog:modal { overscroll-behavior: contain; }
+  dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
+  @media (prefers-reduced-motion: reduce) {
+    #drop { transition: none; }
+  }
+  @media (pointer: coarse) {
+    .hdr-right { gap: 12px; }
+    .ib { position: relative; }
+    .ib::after { content: ""; position: absolute; inset: -6px; }
+    a.hl { display: inline-block; position: relative; }
+    a.hl::after { content: ""; position: absolute; inset: -10px; }
+  }
   @media print {
     :root { --bg: #fff; --panel: #fff; --ink: #111; --muted: #555; --line: #ccc; --chart-axis: #444; --chart-tick: #444; --chart-text: #111; --chart-line: #333; --chart-legend-bg: #fff; --chart-legend-line: #ccc; }
     body { padding: 0; background: #fff; color: #111; }
@@ -282,16 +295,16 @@ try{var t=localStorage.getItem("pav_theme");if(t!=="light"&&t!=="dark")t=matchMe
       <button id="sessload" title="Restore a saved session; load the same CSV files again, their metadata is re-applied by sample name">Load</button>
       <button id="sesssave" title="Save boundaries, settings, profile, sample metadata, contrasts and lock state as a small JSON file (no trace data)">Save</button>
       <button id="sessshare" title="Copy a link that restores this session's settings and sample metadata (no trace data); the recipient loads the same CSV files">Share link</button>
-      <input type="file" id="sessin" accept=".json" style="display:none"><a class="hl" href="#help" data-help="files" title="Help: session files">ⓘ</a>
+      <input type="file" id="sessin" accept=".json" style="display:none" aria-label="Load session JSON file"><a class="hl" href="#help" data-help="files" title="Help: session files">ⓘ</a>
       <span class="sep"></span><button id="clearall">Clear all</button></div>
   </div>
   <div id="drop" tabindex="0" role="button" aria-label="Choose or drop BioComp Triax instrument export files">
     <b>Drop files here</b>, <button type="button" id="pickbtn">Choose files</button>, or <button type="button" id="exbtn" title="Load two synthetic gradient traces (control and stress) to explore the viewer without files">Load example profiles</button> — one instrument export per sample; add an empty-gradient run as blank if you have one
-    <input id="finput" type="file" multiple accept=".csv,.txt">
+    <input id="finput" type="file" multiple accept=".csv,.txt" aria-label="Choose profile CSV or TXT files">
   </div>
-  <div id="sessline" class="sessline"></div>
+  <div id="sessline" class="sessline" role="status" aria-live="polite"></div>
   <div class="traces" id="tracelist"></div>
-  <div class="warn" id="filewarn"></div>
+  <div class="warn" id="filewarn" role="alert"></div>
 </div>
 
 <div class="panel needsdata">
@@ -299,13 +312,13 @@ try{var t=localStorage.getItem("pav_theme");if(t!=="light"&&t!=="dark")t=matchMe
   <div class="ctl">
     <fieldset class="fs"><legend>Regions (aligned mm)</legend>
       <div class="fgrid">
-        <span class="lbl" style="color:var(--muted)" title="Onset of the very first (free-RNA) peak; excludes only the start artefacts before it">Total AUC from</span>
+        <label class="lbl" for="t0" style="color:var(--muted)" title="Onset of the very first (free-RNA) peak; excludes only the start artefacts before it">Total AUC from</label>
         <span><input type="number" id="t0" step="0.1" placeholder="auto"><a class="hl" href="#help" data-help="pipeline" title="Help: pipeline &amp; landmarks">ⓘ</a></span>
-        <span class="lbl mono" title="80S region: from the 60S|80S valley (g3) to the 80S|polysome valley (g4)">Monosome</span>
-        <span><input type="number" id="m1" step="0.1"> <span class="dim">to</span> <input type="number" id="m2" step="0.1"></span>
-        <span class="lbl poly" title="Polysomes start at the monosome end and run to the common endpoint">Polysomes to</span>
+        <label class="lbl mono" for="m1" title="80S region: from the 60S|80S valley (g3) to the 80S|polysome valley (g4)">Monosome</label>
+        <span><input type="number" id="m1" step="0.1"> <span class="dim">to</span> <input type="number" id="m2" step="0.1" aria-label="Monosome end (mm)"></span>
+        <label class="lbl poly" for="p3" title="Polysomes start at the monosome end and run to the common endpoint">Polysomes to</label>
         <span><input type="number" id="p3" step="0.1"></span>
-        <span class="lbl heavy" title="Start of the tail region (heavy polysomes): auto = the last usable valley of the ladder; set by hand to move it">Tail (heavy) from</span>
+        <label class="lbl heavy" for="h" title="Start of the tail region (heavy polysomes): auto = the last usable valley of the ladder; set by hand to move it">Tail (heavy) from</label>
         <span><input type="number" id="h" step="0.1" placeholder="off"><a class="hl" href="#help" data-help="metrics" title="Help: metrics">ⓘ</a></span>
       </div>
       <div class="fact">
@@ -315,18 +328,18 @@ try{var t=localStorage.getItem("pav_theme");if(t!=="light"&&t!=="dark")t=matchMe
       </div>
     </fieldset>
     <fieldset class="fs"><legend>Processing</legend>
-      <div class="frow"><span class="lbl">Baseline</span>
+      <div class="frow"><label class="lbl" for="bmode">Baseline</label>
         <select id="bmode">
           <option value="min" selected>flat — minimum inside regions</option>
           <option value="chord">linear — between curve at region edges</option>
           <option value="anchors">piecewise linear — through curve at anchors</option>
           <option value="none">none (raw)</option>
         </select><a class="hl" href="#help" data-help="baseline" title="Help: baselines">ⓘ</a></div>
-      <div class="frow" id="anchorsgrp" hidden><span class="lbl">Anchors (mm)</span><input type="text" id="anchors" size="22" placeholder="e.g. 25, 40, 74"></div>
-      <div class="frow"><span class="lbl" title="Empty-gradient run, subtracted from every sample before anything else">Blank gradient</span>
+      <div class="frow" id="anchorsgrp" hidden><label class="lbl" for="anchors">Anchors (mm)</label><input type="text" id="anchors" size="22" placeholder="e.g. 25, 40, 74"></div>
+      <div class="frow"><label class="lbl" for="blank" title="Empty-gradient run, subtracted from every sample before anything else">Blank gradient</label>
         <select id="blank"><option value="">none</option></select><a class="hl" href="#help" data-help="baseline" title="Help: blank subtraction">ⓘ</a></div>
       <label class="chk"><input type="checkbox" id="alignx" checked> align samples
-        <select id="alignmode" title="shift only: every sample's 80S moved to the reference; shift + scale: least-squares x = a + b·x_ref on the 40S/60S/80S/disome/trisome landmarks (advanced; linear only)">
+        <select id="alignmode" aria-label="Alignment mode" title="shift only: every sample's 80S moved to the reference; shift + scale: least-squares x = a + b·x_ref on the 40S/60S/80S/disome/trisome landmarks (advanced; linear only)">
           <option value="shift" selected>shift only (80S → reference)</option>
           <option value="affine">shift + scale (landmark least squares, advanced)</option>
         </select><a class="hl" href="#help" data-help="pipeline" title="Help: alignment">ⓘ</a></label>
@@ -337,15 +350,15 @@ try{var t=localStorage.getItem("pav_theme");if(t!=="light"&&t!=="dark")t=matchMe
       <div class="dim" style="margin-top:6px;max-width:220px">Display only — never changes the numbers.</div>
     </fieldset>
     <details class="fs prof"><summary>Gradient profile <span class="dim">(advanced)</span><a class="hl" href="#help" data-help="pipeline" title="Help: gradient profile">ⓘ</a></summary>
-      <div class="frow"><span class="lbl">Preset</span><select id="pf_preset"><option value="sw41-10-50">10–50 % sucrose · SW41 (default)</option><option value="custom">custom</option><optgroup label="Saved presets" id="pf_saved_grp" hidden></optgroup></select><button type="button" id="pf_save_btn" title="Save current gradient profile and processing settings as a named preset">Save preset…</button><button type="button" id="pf_del_btn" title="Delete selected saved preset" hidden>Delete</button></div>
+      <div class="frow"><label class="lbl" for="pf_preset">Preset</label><select id="pf_preset"><option value="sw41-10-50">10–50 % sucrose · SW41 (default)</option><option value="custom">custom</option><optgroup label="Saved presets" id="pf_saved_grp" hidden></optgroup></select><button type="button" id="pf_save_btn" title="Save current gradient profile and processing settings as a named preset">Save preset…</button><button type="button" id="pf_del_btn" title="Delete selected saved preset" hidden>Delete</button></div>
       <div class="pgrid">
-        <span title="Aligned position given to every sample's 80S peak">80S reference (mm)</span><input type="number" id="pf_ref80" step="0.1">
-        <span title="Landmark search starts here; everything before is the void / free-RNA peak">search from (mm)</span><input type="number" id="pf_lmStart" step="0.5">
-        <span title="The most prominent peak in this raw-position window is taken as the 80S">80S window (mm)</span><span><input type="number" id="pf_w80lo" step="0.5"> <span class="dim">to</span> <input type="number" id="pf_w80hi" step="0.5"></span>
-        <span title="Allowed distance from the 80S to the 60S, and from the 60S to the 40S">subunit step (mm)</span><span><input type="number" id="pf_stepLo" step="0.5"> <span class="dim">to</span> <input type="number" id="pf_stepHi" step="0.5"></span>
-        <span title="The 80S|polysome valley g4 is the minimum inside this offset from the 80S">g4 offset from 80S (mm)</span><span><input type="number" id="pf_g4lo" step="0.5"> <span class="dim">to</span> <input type="number" id="pf_g4hi" step="0.5"></span>
-        <span title="The disome is searched this many 60S→80S steps after the 80S (ΔS 80→120 is twice ΔS 60→80)">disome window (× subunit step)</span><span><input type="number" id="pf_d2lo" step="0.1"> <span class="dim">to</span> <input type="number" id="pf_d2hi" step="0.1"></span>
-        <span title="Each next n-mer is searched at this fraction of the previous spacing (spacings shrink with n)">spacing ratio n→n+1</span><span><input type="number" id="pf_spLo" step="0.05"> <span class="dim">to</span> <input type="number" id="pf_spHi" step="0.05"></span>
+        <label for="pf_ref80" title="Aligned position given to every sample's 80S peak">80S reference (mm)</label><input type="number" id="pf_ref80" step="0.1">
+        <label for="pf_lmStart" title="Landmark search starts here; everything before is the void / free-RNA peak">search from (mm)</label><input type="number" id="pf_lmStart" step="0.5">
+        <span title="The most prominent peak in this raw-position window is taken as the 80S">80S window (mm)</span><span><input type="number" id="pf_w80lo" step="0.5" aria-label="80S window start (mm)"> <span class="dim">to</span> <input type="number" id="pf_w80hi" step="0.5" aria-label="80S window end (mm)"></span>
+        <span title="Allowed distance from the 80S to the 60S, and from the 60S to the 40S">subunit step (mm)</span><span><input type="number" id="pf_stepLo" step="0.5" aria-label="Subunit step minimum (mm)"> <span class="dim">to</span> <input type="number" id="pf_stepHi" step="0.5" aria-label="Subunit step maximum (mm)"></span>
+        <span title="The 80S|polysome valley g4 is the minimum inside this offset from the 80S">g4 offset from 80S (mm)</span><span><input type="number" id="pf_g4lo" step="0.5" aria-label="g4 offset minimum from 80S (mm)"> <span class="dim">to</span> <input type="number" id="pf_g4hi" step="0.5" aria-label="g4 offset maximum from 80S (mm)"></span>
+        <span title="The disome is searched this many 60S→80S steps after the 80S (ΔS 80→120 is twice ΔS 60→80)">disome window (× subunit step)</span><span><input type="number" id="pf_d2lo" step="0.1" aria-label="Disome window minimum (times subunit step)"> <span class="dim">to</span> <input type="number" id="pf_d2hi" step="0.1" aria-label="Disome window maximum (times subunit step)"></span>
+        <span title="Each next n-mer is searched at this fraction of the previous spacing (spacings shrink with n)">spacing ratio n→n+1</span><span><input type="number" id="pf_spLo" step="0.05" aria-label="Spacing ratio minimum"> <span class="dim">to</span> <input type="number" id="pf_spHi" step="0.05" aria-label="Spacing ratio maximum"></span>
       </div>
     </details>
   </div>
@@ -361,7 +374,7 @@ try{var t=localStorage.getItem("pav_theme");if(t!=="light"&&t!=="dark")t=matchMe
     <div class="tbar"><span class="lab">Download</span>
       <button id="dl">CSV</button><button id="dltidy" title="Long format (sample × metric) with block, group, scan time, exclusion and the sensitivity range — the input for statistics">Tidy CSV</button><button id="dlx">Excel</button><button id="dlsvg" title="Download the gradient chart as vector SVG">Chart SVG</button><button id="dlpng" title="Download the gradient chart as 2× PNG">Chart PNG</button>
       <a class="hl" href="#help" data-help="files" title="Help: files &amp; export">ⓘ</a>
-      <span class="sep"></span><button id="lockbtn">Lock settings</button><span id="lockinfo" class="note"></span></div>
+      <span class="sep"></span><button id="lockbtn">Lock settings</button><span id="lockinfo" class="note" role="status" aria-live="polite"></span></div>
   </div>
   <table id="results"><thead>
     <tr><th data-s="name">Sample</th><th data-s="tot">Total AUC</th><th data-s="rib">Ribosomal AUC</th><th data-s="aucM">AUC monosome</th><th data-s="aucP">AUC polysomes</th><th data-s="mp">Mono / Poly</th><th data-s="pm">Poly / Mono</th><th data-s="l2">log2 (Poly / Mono)</th><th data-s="hl" data-help="metrics">Heavy / light</th><th data-s="off">x-shift (mm)</th><th data-s="blv">Baseline</th><th data-s="qcn" data-help="qc">QC</th></tr>
@@ -559,6 +572,7 @@ try{var t=localStorage.getItem("pav_theme");if(t!=="light"&&t!=="dark")t=matchMe
   </div>
 </dialog>
 
+<div id="pav-live" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
 <footer><span>Polysome AUC Viewer <span id="ver2"></span></span><span>MIT License · © 2026 ETH Zurich</span></footer>
 
 <script>
@@ -568,7 +582,7 @@ const COLORS = ["#e41a1c","#377eb8","#4daf4a","#984ea3","#ff7f00","#a65628",
                 "#008080","#b30059","#807dba","#e6ab02","#1b9e77","#66a61e"];
 // Bump ALGO_VERSION for changes that affect computed numbers (landmarks, baselines,
 // boundaries, integration, QC thresholds); VERSION tracks user-facing releases too.
-const VERSION = "1.3.1";
+const VERSION = "1.3.2";
 const ALGO_VERSION = "1.3";
 document.getElementById("ver").textContent = "v" + VERSION; document.getElementById("ver2").textContent = "v" + VERSION;
 let traces = [];           // {name, x[], y[], yc[], spikes[], visible, color, file, off}
@@ -1419,14 +1433,14 @@ function renderTraceList() {
   if (!order.length) { el.innerHTML = ""; }
   else el.innerHTML = `<table class="stbl"><thead><tr><th></th><th>Sample</th><th>Points</th><th>Scanned</th><th>Block</th><th>Group</th><th>Loaded A260</th><th>Exclude (QC reason)</th></tr></thead><tbody>` +
     order.map(({ t, i }) => { const m = t.meta || {};
-      return `<tr class="${m.excl ? "excl" : ""}"><td><input type="checkbox" data-i="${i}" ${t.visible ? "checked" : ""} ${t.blank ? "disabled" : ""} title="show / hide"></td>` +
+      return `<tr class="${m.excl ? "excl" : ""}"><td><input type="checkbox" data-i="${i}" ${t.visible ? "checked" : ""} ${t.blank ? "disabled" : ""} title="show / hide" aria-label="Show ${esc(t.name)}"></td>` +
         `<td><span class="swatch" style="background:${t.color};vertical-align:-2px"></span> ${esc(t.name)}${t.blank ? ' <span class="badge">blank</span>' : ""}</td>` +
         `<td>${t.x.length}</td><td class="dim">${esc(t.scan || "—")}</td>` +
         (t.blank ? `<td colspan="4" class="dim">subtracted from every sample</td>` :
-        `<td><input data-m="block" data-i="${i}" size="3" value="${esc(m.block || "")}"></td>` +
-        `<td><input data-m="group" data-i="${i}" size="10" value="${esc(m.group || "")}"></td>` +
-        `<td><input data-m="a260" data-i="${i}" size="5" value="${Number.isFinite(m.a260) ? m.a260 : ""}"></td>` +
-        `<td><input data-m="excl" data-i="${i}" size="18" placeholder="keep" value="${esc(m.excl || "")}"></td>`) + `</tr>`; }).join("") + `</tbody></table>`;
+        `<td><input data-m="block" data-i="${i}" size="3" value="${esc(m.block || "")}" aria-label="Block for ${esc(t.name)}"></td>` +
+        `<td><input data-m="group" data-i="${i}" size="10" value="${esc(m.group || "")}" aria-label="Group for ${esc(t.name)}"></td>` +
+        `<td><input data-m="a260" data-i="${i}" size="5" value="${Number.isFinite(m.a260) ? m.a260 : ""}" aria-label="Loaded A260 for ${esc(t.name)}"></td>` +
+        `<td><input data-m="excl" data-i="${i}" size="18" placeholder="keep" value="${esc(m.excl || "")}" aria-label="Exclude reason for ${esc(t.name)}"></td>`) + `</tr>`; }).join("") + `</tbody></table>`;
   document.querySelectorAll("#tracelist input[type=checkbox]").forEach(cb =>
     cb.addEventListener("change", e => { traces[+e.target.dataset.i].visible = e.target.checked; render(); }));
   document.querySelectorAll("#tracelist input[data-m]").forEach(inp =>
@@ -1457,6 +1471,8 @@ function renderTable() {
     if (!th.dataset.label) th.dataset.label = th.textContent.replace(/ [▲▼]$/, "").replace(/ⓘ$/, "").trim();
     th.innerHTML = esc(th.dataset.label) + (k === key ? (dir === 1 ? " ▲" : " ▼") : "") + (th.dataset.help ? HELP_ICON(th.dataset.help) : "");
     th.style.cursor = "pointer";
+    th.tabIndex = 0;
+    th.setAttribute("aria-sort", k === key ? (dir === 1 ? "ascending" : "descending") : "none");
   });
   const f3 = v => Number.isFinite(v) ? v.toFixed(3) : "—";
   document.querySelector("#results tbody").innerHTML = rows.map(r =>
@@ -1859,9 +1875,15 @@ async function shareUrl() {
   const enc = await encodeSession(sessionObj());
   return location.origin + location.pathname + "#s=" + enc;
 }
+function announce(msg) {
+  const el = document.getElementById("pav-live");
+  if (!el) return;
+  el.textContent = "";
+  requestAnimationFrame(() => { el.textContent = msg; });
+}
 document.getElementById("sessshare").addEventListener("click", async () => {
   const url = await shareUrl(), line = document.getElementById("sessline");
-  try { await navigator.clipboard.writeText(url); line.textContent = `Share link copied (${url.length} characters): it restores settings, profile, contrasts and sample metadata — the recipient loads the same CSV files.`; }
+  try { await navigator.clipboard.writeText(url); line.textContent = `Share link copied (${url.length} characters): it restores settings, profile, contrasts and sample metadata — the recipient loads the same CSV files.`; announce("Share link copied."); }
   catch (e) { window.prompt("Copy this link:", url); }
 });
 document.getElementById("sessin").addEventListener("change", e => {
@@ -1991,13 +2013,20 @@ function renderSensitivity(S) {
   el.innerHTML = head + collapsible("sens", "full sensitivity tables", body);
 }
 
-document.querySelectorAll("#results thead th").forEach(th =>
-  th.addEventListener("click", () => {
-    const k = th.dataset.s;
-    if (sortState.key === k) sortState.dir *= -1;
-    else { sortState.key = k; sortState.dir = 1; }
-    renderTable();
-  }));
+function sortResults(k) {
+  if (sortState.key === k) sortState.dir *= -1;
+  else { sortState.key = k; sortState.dir = 1; }
+  renderTable();
+}
+document.querySelectorAll("#results thead th").forEach(th => {
+  th.addEventListener("click", () => sortResults(th.dataset.s));
+  th.addEventListener("keydown", e => {
+    if (e.target === th && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      sortResults(th.dataset.s);
+    }
+  });
+});
 
 function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 const HELP_ICON = tab => `<a class="hl" href="#help" data-help="${tab}" title="open help">ⓘ</a>`;
@@ -2140,6 +2169,7 @@ if (exbtn) exbtn.addEventListener("click", e => {
   e.stopPropagation();
   addFileText(madeUpProfile(0, 1), "Control_example.txt");
   addFileText(madeUpProfile(0.85, 2), "Stress_example.txt");
+  announce("Loaded 2 example profiles.");
 });
 drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); finput.click(); } });
 finput.addEventListener("change", () => loadFiles(finput.files));
@@ -2530,6 +2560,7 @@ function loadChangelog() {
     .catch(() => { el.innerHTML = `<p>The changelog is read from <code>CHANGELOG.md</code> next to this file and cannot be loaded when the page is opened from disk. ` +
       `It is in the viewer online, at <a href="https://polysome.centaeva.com/" target="_blank" rel="noopener">polysome.centaeva.com</a> (Help › Changelog).</p>`; });
 }
+let helpOpener = null;
 function showHelp(tab, open = false) {
   const dlg = document.getElementById("help");
   const t = tab || (() => { try { return localStorage.getItem("pav_help_tab") || "start"; } catch { return "start"; } })();
@@ -2538,7 +2569,11 @@ function showHelp(tab, open = false) {
   document.querySelectorAll("#help section").forEach(s => s.hidden = s.dataset.tab !== t);
   try { localStorage.setItem("pav_help_tab", t); } catch (e) {}
   if (typeof saveAccountPrefs === "function") saveAccountPrefs();
-  if (open && dlg && !dlg.open) dlg.showModal();
+  if (open && dlg && !dlg.open) {
+    const ae = document.activeElement;
+    helpOpener = ae && ae !== document.body ? ae : null;
+    dlg.showModal();
+  }
 }
 document.querySelectorAll("#help .tabs button").forEach(b => b.addEventListener("click", () => showHelp(b.dataset.tab, false)));
 document.addEventListener("click", e => {
@@ -2548,6 +2583,10 @@ document.addEventListener("click", e => {
 }, true);
 document.getElementById("hclose")?.addEventListener("click", () => document.getElementById("help")?.close());
 document.getElementById("help")?.addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+document.getElementById("help")?.addEventListener("close", () => {
+  const o = helpOpener; helpOpener = null;
+  if (o && o.isConnected && typeof o.focus === "function") o.focus();
+});
 document.addEventListener("keydown", e => {
   const dlg = document.getElementById("help");
   if (e.key === "?" && dlg && !dlg.open && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || "")) {
@@ -2573,8 +2612,8 @@ function applyPavTheme() {
   else document.documentElement.removeAttribute("data-theme");
   const dark = pavThemeNow() === "dark", b = document.getElementById("themebtn");
   if (b) {
-    b.title = dark ? "Light mode" : "Dark mode";
-    b.setAttribute("aria-label", b.title);
+    b.title = dark ? "Switch to light" : "Switch to dark";
+    b.setAttribute("aria-label", "Dark mode");
     b.setAttribute("aria-pressed", dark ? "true" : "false");
   }
   const m = document.getElementById("themeMeta");
@@ -2655,6 +2694,7 @@ function savePreset(name) {
   const sel = document.getElementById("pf_preset");
   if (sel) { sel.value = "saved:" + item.name; profileName = sel.value; }
   refreshPresetButtons();
+  announce(`Preset "${item.name}" saved.`);
   return item;
 }
 function applyPreset(name) {
@@ -2673,6 +2713,7 @@ function applyPreset(name) {
   setChk("cropy", p.cropy !== false);
   refreshPresetButtons();
   render();
+  announce(`Preset "${p.name}" loaded.`);
   return true;
 }
 function deletePreset(name) {
@@ -2702,6 +2743,7 @@ function refreshPresetButtons() {
   const sel = document.getElementById("pf_preset"), del = document.getElementById("pf_del_btn");
   if (del && sel) del.hidden = !sel.value.startsWith("saved:");
 }
+let presetOpener = null;
 function ensurePresetDlg() {
   let d = document.getElementById("presetdlg");
   if (d) return d;
@@ -2711,6 +2753,10 @@ function ensurePresetDlg() {
     '<div class="pdbody"><form class="pdform" id="presetForm"><input id="presetName" type="text" maxlength="60" placeholder="Name this gradient preset…" aria-label="Preset name" required><button type="submit">Save current</button></form>' +
     '<div class="dim" id="presetErr" hidden></div><div id="presetList"></div></div>';
   d.addEventListener("click", e => { if (e.target === d) d.close(); });
+  d.addEventListener("close", () => {
+    const o = presetOpener; presetOpener = null;
+    if (o && o.isConnected && typeof o.focus === "function") o.focus();
+  });
   d.querySelector("#presetClose").addEventListener("click", () => d.close());
   d.querySelector("#presetForm").addEventListener("submit", e => {
     e.preventDefault();
@@ -2739,7 +2785,11 @@ function renderPresetDlg() {
 function openPresetDlg() {
   const d = ensurePresetDlg();
   renderPresetDlg();
-  if (!d.open) d.showModal ? d.showModal() : d.setAttribute("open", "");
+  if (!d.open) {
+    const ae = document.activeElement;
+    presetOpener = ae && ae !== document.body ? ae : null;
+    d.showModal ? d.showModal() : d.setAttribute("open", "");
+  }
   d.querySelector("#presetName")?.focus();
 }
 
