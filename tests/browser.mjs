@@ -151,5 +151,6 @@ try {
   console.log("browser OK: labels, keyboard sort, dialogs, live announcements, CSP, and 390px layout verified");
 } finally {
   await browser.close();
+  server.closeAllConnections?.();
   server.close();
 }

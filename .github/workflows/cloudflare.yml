@@ -12,9 +12,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -23,7 +28,14 @@ jobs:
       - name: Page and calculation checks
         run: node tests/page.mjs
       - name: Install Playwright (browser test runner)
-        run: mkdir -p /tmp/pw && npm install --prefix /tmp/pw --no-save playwright-core@1.65.2
+        run: |
+          mkdir -p /tmp/pw
+          for attempt in 1 2 3; do
+            npm install --prefix /tmp/pw --no-save --no-audit --no-fund playwright-core@1.65.2 && exit 0
+            [ "$attempt" -eq 3 ] && exit 1
+            echo "::warning::playwright-core install failed (attempt $attempt/3), retrying in $((attempt * 10))s..."
+            sleep $((attempt * 10))
+          done
       - name: Browser and CSP checks
         env:
           NODE_PATH: /tmp/pw/node_modules
@@ -36,6 +48,7 @@ jobs:
     needs: check
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     concurrency:
@@ -97,9 +110,15 @@ jobs:
         name: Deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: npx --yes wrangler@4.171.0 deploy
+        run: |
+          for attempt in 1 2 3; do
+            npx --yes wrangler@4.171.0 deploy && exit 0
+            [ "$attempt" -eq 3 ] && exit 1
+            echo "::warning::wrangler deploy failed (attempt $attempt/3), retrying in $((attempt * 10))s..."
+            sleep $((attempt * 10))
+          done
       - if: env.HAS_TOKEN == 'true'
         name: The site answers
         run: |
-          curl -fsS --retry 12 --retry-delay 10 --retry-all-errors -o page.html https://polysome.centaeva.com/
+          curl -fsS --connect-timeout 10 --max-time 30 --retry 12 --retry-delay 10 --retry-all-errors -o page.html https://polysome.centaeva.com/
           grep -q "<title>Polysome AUC Viewer" page.html
